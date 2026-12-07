@@ -427,7 +427,7 @@ views.properties = (q) => {
 
   <div class="filters">
     <form class="wrap filter-row" id="filters" aria-label="Filter properties">
-      <div class="f f-deal" style="flex:0 0 auto">
+      <div class="f f-deal">
         <span class="sr-only" id="deal-l">Listing type</span>
         <div class="seg seg-light" role="group" aria-labelledby="deal-l">
           ${[["all", "All"], ["sale", "Buy"], ["rent", "Rent"], ["project", "New projects"]].map(([v, t]) =>
@@ -480,7 +480,7 @@ views.properties = (q) => {
 function budgetOptions(select, deal, value = "") {
   const key = deal === "rent" ? "rent" : deal === "all" ? null : "sale";
   if (!key) {
-    select.innerHTML = `<option value="">Pick Buy or Rent first</option>`;
+    select.innerHTML = `<option value="">Pick a type first</option>`;
     select.disabled = true;
     return;
   }
@@ -622,6 +622,7 @@ views.property = (q, id) => {
 
         <h1 class="detail-title">${l.title}</h1>
         <p class="detail-loc">${l.area}, Mira Road East · ${dealLabel(l)}</p>
+        <p class="detail-price-m">${formatPrice(l.price, l.deal)}${priceSuffix(l)}</p>
 
         <dl class="spec-list">
           <div><dt>Configuration</dt><dd>${l.bhk} BHK</dd></div>
