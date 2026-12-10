@@ -1,0 +1,9 @@
+# The site is the Next.js app in website/. Netlify detects Next.js there and
+# deploys it with its Next.js adapter (pages, API routes and caching included).
+[build]
+  base = "website"
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
