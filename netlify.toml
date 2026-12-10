@@ -7,3 +7,8 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+# Run Netlify's Next.js adapter explicitly. Without it, Netlify can publish the raw
+# .next folder as plain files, which has no home page (404 everywhere).
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
