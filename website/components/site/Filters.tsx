@@ -5,6 +5,8 @@ import { BUDGETS, CUSTOM, parseAmount } from "@/lib/budgets";
 import { inr } from "@/lib/format";
 import { I } from "../icons";
 import { Dropdown } from "../ui/Dropdown";
+import { SearchInput } from "../ui/SearchInput";
+import { BudgetPicker } from "../ui/BudgetPicker";
 
 const BHK = [["", "Any size"], ["1", "1 BHK"], ["2", "2 BHK"], ["3", "3 BHK"], ["4", "4 BHK or more"]] as const;
 const SORTS = [["", "Recommended"], ["price-asc", "Price: low to high"], ["price-desc", "Price: high to low"], ["newest", "Newest first"]] as const;
@@ -72,8 +74,6 @@ export function Filters({ localities, rent }: { localities: string[]; rent: bool
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => { setD((x) => ({ ...x, [k]: v })); if (err) setErr(""); };
   const budgets = BUDGETS[rent ? "rent" : "sale"];
-  const budgetOpts = [...budgets, [CUSTOM, "Custom range…"] as const];
-  const minN = parseAmount(d.min), maxN = parseAmount(d.max);
   // Highlight Search when the choices differ from what's showing.
   const dirty = toQuery(d) !== toQuery(applied);
 
@@ -85,11 +85,6 @@ export function Filters({ localities, rent }: { localities: string[]; rent: bool
 
   function submit(e?: React.FormEvent) {
     e?.preventDefault();
-    if (d.budget === CUSTOM) {
-      if (d.min.trim() && minN == null) return setErr("Minimum price isn't a number. Try 60 lakh, 1.2 cr or 25000.");
-      if (d.max.trim() && maxN == null) return setErr("Maximum price isn't a number. Try 60 lakh, 1.2 cr or 25000.");
-      if (minN != null && maxN != null && minN > maxN) return setErr("Minimum price is higher than the maximum.");
-    }
     go(d);
   }
 
@@ -106,43 +101,19 @@ export function Filters({ localities, rent }: { localities: string[]; rent: bool
     chips.push({ key: "budget", label: budgets.find((b) => b[0] === applied.budget)?.[1] || "Budget", drop: { budget: "" } });
   }
 
-  const hint = (n: number | null, raw: string) =>
-    raw.trim() ? (n != null ? <span className="range-ok">= {money(n, rent)}</span> : <span className="range-bad">Not a number</span>) : null;
-
   return (
     <div className="filters">
       <form className="wrap filters-form" role="search" aria-label="Filter properties" onSubmit={submit}>
         <div className="filters-row">
-          <label className="sr-only" htmlFor="f-q">Search by project, builder or area</label>
-          <div className="ctl-search-wrap">
-            <I n="search" />
-            <input id="f-q" className="ctl ctl-search" type="search" value={d.q} onChange={(e) => set("q", e.target.value)} placeholder="Project, builder, area or “2 BHK”" enterKeyHint="search" autoComplete="off" />
-          </div>
+          <SearchInput id="f-q" label="Search by project, builder or area" placeholder="Project, builder, area or “2 BHK”" value={d.q} onChange={(v) => set("q", v)} />
           <Dropdown id="f-loc" label="Location" variant="ctl" value={d.locality} onChange={(v) => set("locality", v)} options={[["", "All locations"], ...localities.map((l) => [l, l] as const)]} />
           <Dropdown id="f-bhk" label="Bedrooms" variant="ctl" value={d.bhk} onChange={(v) => set("bhk", v)} options={BHK} />
-          <Dropdown id="f-budget" label="Budget" variant="ctl" value={d.budget} onChange={(v) => set("budget", v)} options={budgetOpts} />
+          <BudgetPicker id="f-budget" label={rent ? "Monthly rent" : "Budget"} rent={rent} value={{ budget: d.budget, min: d.min, max: d.max }} onChange={(b) => { setD((x) => ({ ...x, ...b })); setErr(""); }} />
           <Dropdown id="f-sort" label="Sort by" variant="ctl" value={d.sort} onChange={(v) => set("sort", v)} options={SORTS} />
           <button type="submit" className="btn btn-sun filters-go" data-dirty={dirty || undefined} disabled={pending}>
             <I n="search" /> {pending ? "Searching…" : "Search"}
           </button>
         </div>
-
-        {d.budget === CUSTOM && (
-          <div className="range-row">
-            <div className="range-field">
-              <label htmlFor="f-min">Min price</label>
-              <input id="f-min" className="ctl" inputMode="decimal" autoComplete="off" value={d.min} onChange={(e) => set("min", e.target.value)} placeholder={rent ? "e.g. 15000" : "e.g. 60 lakh"} aria-describedby="f-range-help" aria-invalid={!!d.min.trim() && minN == null} />
-              {hint(minN, d.min)}
-            </div>
-            <span className="range-to" aria-hidden="true">to</span>
-            <div className="range-field">
-              <label htmlFor="f-max">Max price</label>
-              <input id="f-max" className="ctl" inputMode="decimal" autoComplete="off" value={d.max} onChange={(e) => set("max", e.target.value)} placeholder={rent ? "e.g. 35000" : "e.g. 1.2 cr"} aria-describedby="f-range-help" aria-invalid={!!d.max.trim() && maxN == null} />
-              {hint(maxN, d.max)}
-            </div>
-            <p id="f-range-help" className="range-help">{rent ? "Monthly rent in rupees. Leave one empty for no limit." : "Type 60 lakh, 1.2 cr or a full number. Leave one empty for no limit."}</p>
-          </div>
-        )}
 
         {err && <p className="filters-err" role="alert"><I n="alert" /> {err}</p>}
 

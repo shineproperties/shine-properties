@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Loading, useAdmin, useList } from "@/components/admin/ui";
 import { I } from "@/components/icons";
+import { SearchInput } from "@/components/ui/SearchInput";
 import { priceText } from "@/lib/format";
 import { imgUrl } from "@/lib/img";
 import { tokenize } from "@/lib/catalog";
@@ -67,7 +68,7 @@ export default function PropertiesAdmin() {
   return (
     <div className="adm-body">
       <div className="toolbar">
-        <div className="search-in"><I n="search" /><input type="search" placeholder="Search by name, area or builder" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search properties" /></div>
+        <SearchInput id="adm-q" className="adm-search" label="Search properties" placeholder="Search by name, area or builder" value={q} onChange={setQ} />
         <Link className="abtn primary" href="/admin/properties/new"><I n="plus" /> Add property</Link>
       </div>
       <div className="chipbar" role="group" aria-label="Filter">
