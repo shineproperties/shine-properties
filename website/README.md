@@ -60,13 +60,14 @@ Copy `.env.example` to `.env.local` for local testing, and add the same values o
 | `NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY` | ImageKit → public key |
 | `IMAGEKIT_PRIVATE_KEY` | ImageKit → private key (**never** share this one) |
 
-### Step D — Deploy on Render
+### Step D — Deploy on Vercel
 
-1. Push this repo to GitHub.
-2. Render → **New → Blueprint** → pick the repo. It reads `render.yaml` (root directory `website`, Starter plan, health check).
-   Or **New → Web Service** with: Root directory `website` · Build `npm ci && npm run build` · Start `npm start` · Instance **Starter**.
-3. Add the environment variables from Step C.
-4. **Settings → Custom domains** → add `shineproperties.in` and `www.shineproperties.in`, then add the DNS records Render shows at your domain registrar.
+1. Vercel → **Add New → Project** → import this GitHub repo.
+2. Set **Root Directory** to `website`. Vercel detects Next.js and fills in the build settings.
+3. Add the environment variables from Step C, then click **Deploy**.
+4. **Settings → Domains** → add `shineproperties.in` and `www.shineproperties.in`, then add the DNS records Vercel shows at your domain registrar.
+
+Every push to `main` redeploys the site automatically.
 
 ### Step E — After launch
 
@@ -79,16 +80,14 @@ Copy `.env.example` to `.env.local` for local testing, and add the same values o
 
 ## 3. Hosting: what to choose
 
-| Option | Cost | Verdict |
+| Option | Cost | Note |
 | --- | --- | --- |
-| **Render Starter** | $7/month | **Recommended.** Always on, no cold starts, enough for this site. |
-| Render Free | $0 | Not for a client site: sleeps after 15 minutes idle, so the first visitor waits for it to wake up. |
-| Vercel Hobby | $0 | Fast, but the free plan is for non-commercial use only. A business site needs Vercel Pro. |
-| Netlify Free | $0 | Allows commercial use; good free fallback. Monthly credit limit, and the site pauses if it runs out. |
+| **Vercel Hobby** | $0 | Chosen host. Fast, deploys on every push. Vercel's terms limit Hobby to non-commercial use; a business site is meant to be on Vercel Pro ($20/month). |
+| Vercel Pro | $20/month | Commercial use allowed, more bandwidth and build minutes. |
 
 Supabase Free (500 MB database) and ImageKit Free (20 GB bandwidth/month) are plenty for 70 properties and normal traffic. Supabase pauses a free project after a week with no activity; the hourly page refresh and the GitHub keep-alive workflow (`.github/workflows/supabase-keepalive.yml` in the repo root) prevent that.
 
-Optional, free: put the domain on **Cloudflare** (DNS proxy on) for a global CDN and extra caching in front of Render.
+Optional, free: put the domain on **Cloudflare** (DNS proxy on) for a global CDN and extra caching in front of Vercel.
 
 ---
 
