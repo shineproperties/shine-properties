@@ -94,7 +94,6 @@ export function Footer({ s }: { s: Settings }) {
             <li><Link href="/services">Services</Link></li>
             <li><Link href="/blog">Guides</Link></li>
             <li><Link href="/contact">Contact</Link></li>
-            <li><a href="/quote-calculator.html">Quotation calculator</a></li>
           </ul>
         </nav>
         <div>

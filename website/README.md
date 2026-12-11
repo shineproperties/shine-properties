@@ -123,4 +123,3 @@ Unique title, description and canonical link on every page · Open Graph / Whats
 - The builder names in the demo partners strip are placeholders; add the client's actual partners in the admin.
 - Reviews must be real ones copied from Google. Demo reviews are labelled "Sample".
 - Add the MahaRERA agent registration number in **Contact & settings**.
-- The old quotation calculator is kept at `/quote-calculator.html`.
