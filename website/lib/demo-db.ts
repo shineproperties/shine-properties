@@ -67,6 +67,8 @@ export async function resetDemo() {
 /** Demo edits are allowed only from this computer or your home network — never on a public host. */
 export function demoEditsAllowed(req: Request): boolean {
   if (process.env.DEMO_EDITS === "on") return true;
+  // Never on a deployed site: the Host header can be faked, so production builds refuse outright.
+  if (process.env.NODE_ENV === "production" && process.env.VERCEL) return false;
   const host = (req.headers.get("host") || "").replace(/:\d+$/, "").replace(/^\[|\]$/g, "");
   return /^(localhost|127\.0\.0\.1|::1|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/.test(host);
 }

@@ -20,7 +20,7 @@ language sql stable security definer set search_path = public as $$
 $$;
 
 -- updated_at helper
-create or replace function touch_updated_at() returns trigger language plpgsql as $$
+create or replace function touch_updated_at() returns trigger language plpgsql set search_path = public as $$
 begin new.updated_at = now(); return new; end $$;
 
 -- ---------- Properties ----------
@@ -192,3 +192,35 @@ select v.name, v.logo, v.ord from (values
   ('Srishti Namaah', '/partners/srishti-namaah.webp', 5)
 ) as v(name, logo, ord)
 where not exists (select 1 from partners);
+
+
+-- ---------- Data API access ----------
+-- Row Level Security above decides what each visitor can do; these grants let the
+-- website reach the tables at all. Visitors (anon) can only read and send enquiries;
+-- signed-in users go through the admin checks in the policies.
+grant usage on schema public to anon, authenticated;
+grant select on properties, blog_posts, reviews, partners, site_settings to anon;
+grant insert on enquiries to anon;
+grant select, insert, update, delete on properties, blog_posts, reviews, partners, site_settings, enquiries to authenticated;
+grant select on admins to authenticated;
+grant execute on function is_admin() to anon, authenticated;
+
+-- ---------- Enquiry spam guard ----------
+-- The website's form is rate-limited, but the public key could also post directly to the
+-- database. This stops floods there too: at most 3 enquiries per phone number in 10 minutes
+-- and 200 in total per hour.
+create index if not exists enquiries_phone_idx on enquiries (phone, created_at desc);
+create or replace function enquiry_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if (select count(*) from enquiries where phone = new.phone and created_at > now() - interval '10 minutes') >= 3 then
+    raise exception 'Too many enquiries from this number. Please try again later.';
+  end if;
+  if (select count(*) from enquiries where created_at > now() - interval '1 hour') >= 200 then
+    raise exception 'Too many enquiries right now. Please try again later.';
+  end if;
+  return new;
+end $$;
+revoke execute on function enquiry_guard() from public, anon, authenticated;
+drop trigger if exists enquiries_guard on enquiries;
+create trigger enquiries_guard before insert on enquiries for each row execute function enquiry_guard();

@@ -1,3 +1,4 @@
+import { safeMapEmbed } from "@/lib/safe-url";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -136,7 +137,7 @@ export default async function PropertyPage({ params }: Props) {
               <h2>Location</h2>
               <iframe
                 className="map-frame"
-                src={p.map_url || `https://www.google.com/maps?q=${encodeURIComponent(`${p.locality}, Mira Road East, Maharashtra`)}&output=embed`}
+                src={safeMapEmbed(p.map_url) || `https://www.google.com/maps?q=${encodeURIComponent(`${p.locality}, Mira Road East, Maharashtra`)}&output=embed`}
                 title={`Map of ${p.locality}, Mira Road`}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"

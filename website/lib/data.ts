@@ -6,6 +6,7 @@ import { publicDb } from "./supabase";
 import { catalogFor, type Catalog } from "./catalog";
 import { DEFAULT_SETTINGS } from "./demo-data";
 import { readDemo } from "./demo-db";
+import { safeHref, safeMapEmbed } from "./safe-url";
 import type { Partner, Post, Property, Review, Settings } from "./types";
 
 /**
@@ -64,6 +65,17 @@ export function mergeSettings(stored: Partial<Settings> | null | undefined): Set
     const d = DEFAULT_SETTINGS[k];
     (out as any)[k] = Array.isArray(d) || typeof d !== "object" ? v : { ...d, ...(v as object) };
   }
+  // Admin-entered links are checked before they reach the page (see lib/safe-url.ts).
+  const c = out.contact;
+  out.contact = {
+    ...c,
+    directions: safeHref(c.directions),
+    reviewsUrl: safeHref(c.reviewsUrl),
+    writeReviewUrl: safeHref(c.writeReviewUrl),
+    mapsEmbed: safeMapEmbed(c.mapsEmbed) || "",
+  };
+  out.socials = (out.socials || []).map((x) => ({ ...x, url: safeHref(x.url) }));
+  out.marquee = { ...out.marquee, items: (out.marquee.items || []).map((it) => ({ ...it, link: safeHref(it.link, "/") })) };
   return out;
 }
 

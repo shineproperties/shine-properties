@@ -145,7 +145,7 @@ export function VisitOffice({ s }: { s: Settings }) {
               <a className="btn btn-outline" href={`tel:${s.contact.phone}`}><I n="phone" /> Call us</a>
             </div>
           </div>
-          <iframe className="map-frame" src={s.contact.mapsEmbed} title="Map of the Shine Properties office in Sheetal Nagar, Mira Road East" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+          {s.contact.mapsEmbed && <iframe className="map-frame" src={s.contact.mapsEmbed} title="Map of the Shine Properties office in Sheetal Nagar, Mira Road East" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />}
         </div>
       </div>
     </section>

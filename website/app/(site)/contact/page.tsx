@@ -34,7 +34,7 @@ export default async function Contact() {
         </div>
       </section>
       <section className="wrap" style={{ paddingBottom: "clamp(48px,6vw,96px)" }}>
-        <iframe className="map-frame" style={{ height: 420, borderRadius: 10 }} src={s.contact.mapsEmbed} title="Map of the Shine Properties office in Sheetal Nagar, Mira Road East" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+        {s.contact.mapsEmbed && <iframe className="map-frame" style={{ height: 420, borderRadius: 10 }} src={s.contact.mapsEmbed} title="Map of the Shine Properties office in Sheetal Nagar, Mira Road East" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />}
       </section>
       <JsonLd data={breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Contact", path: "/contact" }])} />
     </>
