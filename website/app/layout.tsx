@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { SITE_NAME, SITE_URL } from "@/lib/config";
+import { Analytics } from "@vercel/analytics/next";
 
 // Brand font: self-hosted, trimmed to the characters the site uses, preloaded. "optional" means a slow
 // first visit keeps the size-matched fallback instead of re-painting text when the font arrives.
@@ -26,7 +27,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-IN" className={`${sans.variable}`}>
-      <body id="top">{children}</body>
+      <body id="top">
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }
