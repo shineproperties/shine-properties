@@ -62,6 +62,21 @@ export const DEFAULT_SETTINGS: Settings = {
     "Mira Road East", "Sheetal Nagar", "Shanti Nagar", "Poonam Sagar", "Hatkesh", "Kanakia",
     "Beverly Park", "Pleasant Park", "Naya Nagar", "Silver Park", "Kashimira",
   ],
+  promo: {
+    enabled: true,
+    title: "Buy homes *directly* with builders",
+    points: [
+      { icon: "rupee", title: "No", text: "Brokerage" },
+      { icon: "shield", title: "Bottom", text: "Rate guarantee" },
+      { icon: "key", title: "Free", text: "Site visits" },
+    ],
+    stats: [
+      { icon: "building", title: "15+ years", text: "In real estate" },
+      { icon: "star", title: "4.8", text: "Google rating" },
+      { icon: "clock", title: "6 days", text: "Open every week" },
+      { icon: "home", title: "Mira Road", text: "Local experts" },
+    ],
+  },
 };
 
 const IMGS = {

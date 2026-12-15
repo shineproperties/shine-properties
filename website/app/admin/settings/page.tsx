@@ -1,7 +1,37 @@
 "use client";
-import { Area, Box, Lines, Loading, SaveBar, SingleImage, Switch, Text, useSettingsEditor } from "@/components/admin/ui";
-import type { Settings } from "@/lib/types";
+import { Area, Box, Lines, Loading, SaveBar, Select, SingleImage, Switch, Text, useSettingsEditor } from "@/components/admin/ui";
+import type { PromoPoint, Settings } from "@/lib/types";
 import { Dropdown } from "@/components/ui/Dropdown";
+
+const ICONS = [["rupee", "Rupee"], ["shield", "Shield"], ["key", "Key"], ["loan", "Loan"], ["doc", "Document"], ["building", "Building"], ["home", "Home"], ["users", "People"], ["star", "Star"], ["clock", "Clock"]] as const;
+
+function PromoRows({ list, data, update, bigLabel, tagLabel }: {
+  list: "points" | "stats";
+  data: Settings;
+  update: (fn: (d: Settings) => Settings) => void;
+  bigLabel: string;
+  tagLabel: string;
+}) {
+  return (
+    <>
+      {[0, 1, 2, 3, 4].map((i) => {
+        const pt: PromoPoint = data.promo[list]?.[i] || { icon: "key", title: "", text: "" };
+        const setPt = (patch: Partial<PromoPoint>) => update((d) => {
+          const pts = [0, 1, 2, 3, 4].map((j) => d.promo[list]?.[j] || { icon: "key" as const, title: "", text: "" });
+          pts[i] = { ...pts[i], ...patch };
+          return { ...d, promo: { ...d.promo, [list]: pts } };
+        });
+        return (
+          <div key={i} className="g2">
+            <Text label={`${bigLabel} ${i + 1}`} hint="leave empty to hide" max={16} value={pt.title} onChange={(v) => setPt({ title: v })} />
+            <Text label={tagLabel} max={24} value={pt.text} onChange={(v) => setPt({ text: v })} />
+            <Select label="Icon" value={pt.icon} onChange={(v) => setPt({ icon: v as PromoPoint["icon"] })} options={[...ICONS]} />
+          </div>
+        );
+      })}
+    </>
+  );
+}
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const HOURS = Array.from({ length: 24 }, (_, h) => [String(h), `${((h + 11) % 12) + 1}:00 ${h < 12 ? "AM" : "PM"}`] as const);
@@ -75,6 +105,18 @@ export default function SettingsAdmin() {
           </div>
         </Box>
 
+
+        <Box title="New project banner" help={<>The box under the enquiry buttons on every new-project page. Two panels that swap every 5 seconds. Only write promises you actually keep.</>}>
+          <div className="stack">
+            <Switch checked={data.promo.enabled} onChange={(v) => set("promo", { enabled: v })} label={data.promo.enabled ? "Banner is on" : "Banner is off"} />
+            <Text label="Heading" hint="put *stars* around one word to highlight it" max={60} value={data.promo.title} onChange={(v) => set("promo", { title: v })} />
+            <b>Panel 1: promises</b>
+            <PromoRows list="points" data={data} update={update} bigLabel="Big word" tagLabel="Yellow tag" />
+            <b>Panel 2: numbers</b>
+            <p className="help">Swaps in every 5 seconds. Use real numbers only, for example "10+ / Years experience". Leave all empty to show only panel 1.</p>
+            <PromoRows list="stats" data={data} update={update} bigLabel="Number" tagLabel="White tag" />
+          </div>
+        </Box>
 
         <Box title="Areas" help={<>Shown in search filters, the "Areas we cover" section and the property form.</>}>
           <Lines label="Localities" value={data.localities} onChange={(v) => update((d) => ({ ...d, localities: v }))} />

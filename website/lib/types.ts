@@ -132,6 +132,14 @@ export interface Settings {
   hero: { eyebrow: string; title: string; subtitle: string; image: string };
   stats: { value: string; label: string }[];
   localities: string[];
+  /** Side banner on every new-project page. Only claims the business actually offers. */
+  promo: { enabled: boolean; title: string; points: PromoPoint[]; /** Second panel: real numbers only. Empty = no second panel. */ stats: PromoPoint[] };
+}
+
+export interface PromoPoint {
+  icon: "key" | "loan" | "doc" | "shield" | "rupee" | "building" | "users" | "home" | "star" | "clock";
+  title: string;
+  text: string;
 }
 
 export interface ListQuery {

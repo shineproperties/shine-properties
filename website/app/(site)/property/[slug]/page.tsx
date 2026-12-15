@@ -9,8 +9,9 @@ import { abs, breadcrumbSchema, pageMeta, propertySchema } from "@/lib/seo";
 import { imgUrl } from "@/lib/img";
 import { Gallery } from "@/components/site/Gallery";
 import { Placeholder } from "@/components/site/Pic";
-import { PropertyCard } from "@/components/site/PropertyCard";
+import { SimilarHomes } from "@/components/site/SimilarHomes";
 import { SaveButton } from "@/components/site/SaveButton";
+import { PromoBanner } from "@/components/site/PromoBanner";
 import { JsonLd, Trail } from "@/components/site/Blocks";
 import { BrandMark, I, IconWA } from "@/components/icons";
 
@@ -51,7 +52,7 @@ export default async function PropertyPage({ params }: Props) {
   if (!p) notFound();
 
   const meta = CATEGORY_META[p.category];
-  const similar = catalog.similar(p, 4);
+  const similar = catalog.similar(p, 12);
   const isRent = p.category === "rent";
   const msg = `Hi Shine Properties, I'm interested in "${p.title}" (${p.locality}, ${priceText(p)}${isRent ? "/month" : ""}). Please share details and visit timings.\n${abs(`/property/${p.slug}`)}`;
 
@@ -145,6 +146,7 @@ export default async function PropertyPage({ params }: Props) {
             </div>
           </div>
 
+          <div className="detail-side">
           <aside className="enquire" aria-label="Enquire about this property">
             <div className="enquire-top">
               <strong>{priceText(p)}</strong>
@@ -163,6 +165,8 @@ export default async function PropertyPage({ params }: Props) {
               </div>
             </div>
           </aside>
+          {p.category === "new" && <PromoBanner promo={s.promo} />}
+          </div>
         </div>
       </div>
 
@@ -173,7 +177,7 @@ export default async function PropertyPage({ params }: Props) {
               <div><h2>Similar homes</h2><p>Close in area, size or budget.</p></div>
               <Link className="text-link" href={meta.path}>All {meta.plural.toLowerCase()}</Link>
             </div>
-            <div className="pgrid">{similar.map((x) => <PropertyCard key={x.id} p={x} />)}</div>
+            <SimilarHomes pool={similar} show={4} />
           </div>
         </section>
       )}
