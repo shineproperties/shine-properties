@@ -1,4 +1,4 @@
-import { safeMapEmbed } from "@/lib/safe-url";
+import { safeHref, safeMapEmbed } from "@/lib/safe-url";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -6,6 +6,7 @@ import { getCatalog, getSettings } from "@/lib/data";
 import { CATEGORY_META, DEMO } from "@/lib/config";
 import { areaText, bhkText, inr, place, priceText, waLink } from "@/lib/format";
 import { abs, breadcrumbSchema, pageMeta, propertySchema } from "@/lib/seo";
+import type { Fact } from "@/lib/types";
 import { imgUrl } from "@/lib/img";
 import { Gallery } from "@/components/site/Gallery";
 import { Placeholder } from "@/components/site/Pic";
@@ -19,6 +20,33 @@ export const revalidate = 3600;
 export const dynamicParams = true;
 
 type Props = { params: Promise<{ slug: string }> };
+
+/** Only rows with something in them. */
+const filled = <T extends object>(xs: T[] | undefined) => (xs || []).filter((r) => Object.values(r).some((v) => String(v ?? "").trim()));
+
+/** YouTube link → privacy-friendly embed URL. Anything else → null (not shown). */
+function youtubeEmbed(url?: string): string | null {
+  if (!url) return null;
+  try {
+    const u = new URL(url.trim());
+    const host = u.hostname.replace(/^www\.|^m\./, "");
+    let id = "";
+    if (host === "youtu.be") id = u.pathname.slice(1);
+    else if (host === "youtube.com" || host === "youtube-nocookie.com") id = u.searchParams.get("v") || u.pathname.split("/").filter(Boolean).pop() || "";
+    return /^[\w-]{11}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : null;
+  } catch { return null; }
+}
+
+function FactTable({ rows, head }: { rows: Fact[]; head?: [string, string] }) {
+  return (
+    <div className="dtable-wrap">
+      <table className="dtable">
+        {head && <thead><tr><th scope="col">{head[0]}</th><th scope="col">{head[1]}</th></tr></thead>}
+        <tbody>{rows.map((r, i) => <tr key={i}><th scope="row">{r.label}</th><td>{r.value}</td></tr>)}</tbody>
+      </table>
+    </div>
+  );
+}
 
 // Pre-build every published property at deploy time → instant first load.
 export async function generateStaticParams() {
@@ -69,7 +97,32 @@ export default async function PropertyPage({ params }: Props) {
     ["Deposit", isRent && p.deposit ? inr(p.deposit, false) : null],
   ];
 
-  const visible = facts.filter(([, v]) => v);
+  const d = p.details || {};
+  for (const f of filled(d.facts)) facts.push([f.label, f.value]);
+  const visible = facts.filter(([k, v]) => k && v);
+
+  // Each optional section exists only when the agent filled it in.
+  const units = filled(d.units);
+  const plans = filled(d.floorPlans).filter((x) => x.image);
+  const nearby = filled(d.nearby);
+  const specs = filled(d.specs);
+  const plan = filled(d.paymentPlan);
+  const video = youtubeEmbed(d.video);
+  const brochure = d.brochure ? safeHref(d.brochure, "") : "";
+  const showRera = p.category === "new" && !!p.rera;
+
+  const tabs: [string, string][] = [
+    ["overview", "Overview"],
+    ...(units.length ? [["prices", "Price list"] as [string, string]] : []),
+    ...(plans.length ? [["floor-plans", "Floor plans"] as [string, string]] : []),
+    ...(p.amenities.length ? [["amenities", "Amenities"] as [string, string]] : []),
+    ...(specs.length ? [["specifications", "Specifications"] as [string, string]] : []),
+    ["location", "Location"],
+    ...(d.masterPlan ? [["master-plan", "Master plan"] as [string, string]] : []),
+    ...(video ? [["video", "Video"] as [string, string]] : []),
+    ...(plan.length ? [["payment", "Payment plan"] as [string, string]] : []),
+    ...(showRera ? [["rera", "RERA"] as [string, string]] : []),
+  ];
   return (
     <>
       <div className="detail">
@@ -102,27 +155,120 @@ export default async function PropertyPage({ params }: Props) {
 
         <div className="wrap detail-grid">
           <div style={{ minWidth: 0 }}>
-            <dl className="specs">
-              {visible.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
-            </dl>
+            {tabs.length > 2 && (
+              <nav className="dtabs" aria-label="Sections on this page">
+                {tabs.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
+              </nav>
+            )}
 
-            <div className="block">
-              <h2>About this {p.category === "new" ? "project" : "home"}</h2>
-              {p.description.split(/\n{2,}/).map((para, i) => <p key={i}>{para}</p>)}
-            </div>
+            <section id="overview" className="dsec">
+              {visible.length > 0 && <dl className="specs">{visible.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+              {p.description.trim() && (
+                <div className="block">
+                  <h2>About this {p.category === "new" ? "project" : "home"}</h2>
+                  {p.description.split(/\n{2,}/).map((para, i) => <p key={i}>{para}</p>)}
+                </div>
+              )}
+              {p.highlights.length > 0 && (
+                <div className="block">
+                  <h2>Highlights</h2>
+                  <ul className="ticks">{p.highlights.map((h) => <li key={h}><I n="check" /><span>{h}</span></li>)}</ul>
+                </div>
+              )}
+            </section>
 
-            {p.highlights.length > 0 && (
-              <div className="block">
-                <h2>Highlights</h2>
-                <ul className="ticks">{p.highlights.map((h) => <li key={h}><I n="check" /><span>{h}</span></li>)}</ul>
-              </div>
+            {units.length > 0 && (
+              <section id="prices" className="block dsec">
+                <h2>Price list</h2>
+                <div className="dtable-wrap">
+                  <table className="dtable">
+                    <thead><tr><th scope="col">Home type</th><th scope="col">Carpet area</th><th scope="col">Price</th></tr></thead>
+                    <tbody>{units.map((u, i) => <tr key={i}><th scope="row">{u.type}</th><td>{u.size || "—"}</td><td>{u.price || "On request"}</td></tr>)}</tbody>
+                  </table>
+                </div>
+                <p className="dnote">Prices change often. Ask us for the latest all-inclusive cost sheet.</p>
+              </section>
+            )}
+
+            {plans.length > 0 && (
+              <section id="floor-plans" className="block dsec">
+                <h2>Floor plans</h2>
+                <div className="fplans">
+                  {plans.map((f, i) => (
+                    <a key={i} className="fplan" href={imgUrl(f.image, 2000)} target="_blank" rel="noopener noreferrer">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={imgUrl(f.image, 640)} alt={f.title ? `Floor plan: ${f.title}` : `Floor plan ${i + 1}`} loading="lazy" />
+                      {f.title && <span>{f.title}</span>}
+                    </a>
+                  ))}
+                </div>
+              </section>
             )}
 
             {p.amenities.length > 0 && (
-              <div className="block">
+              <section id="amenities" className="block dsec">
                 <h2>Amenities</h2>
                 <ul className="amen">{p.amenities.map((a) => <li key={a}>{a}</li>)}</ul>
-              </div>
+              </section>
+            )}
+
+            {specs.length > 0 && (
+              <section id="specifications" className="block dsec">
+                <h2>Specifications</h2>
+                <FactTable rows={specs} />
+              </section>
+            )}
+
+            <section id="location" className="block dsec">
+              <h2>Location</h2>
+              {p.address && <p className="dloc"><I n="pin" /> {p.address}</p>}
+              {nearby.length > 0 && (
+                <ul className="near">{nearby.map((n, i) => <li key={i}><span>{n.label}</span><b>{n.value}</b></li>)}</ul>
+              )}
+              <iframe
+                className="map-frame"
+                src={safeMapEmbed(p.map_url) || `https://www.google.com/maps?q=${encodeURIComponent(`${p.title}, ${p.locality}, Mira Road East, Maharashtra`)}&output=embed`}
+                title={`Map of ${p.title}, ${p.locality}`}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            </section>
+
+            {d.masterPlan && (
+              <section id="master-plan" className="block dsec">
+                <h2>Master plan</h2>
+                <a className="mplan" href={imgUrl(d.masterPlan, 2400)} target="_blank" rel="noopener noreferrer">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={imgUrl(d.masterPlan, 1200)} alt={`Master plan of ${p.title}`} loading="lazy" />
+                </a>
+              </section>
+            )}
+
+            {video && (
+              <section id="video" className="block dsec">
+                <h2>Video</h2>
+                <div className="dvideo">
+                  <iframe src={video} title={`${p.title} video`} loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+                </div>
+              </section>
+            )}
+
+            {plan.length > 0 && (
+              <section id="payment" className="block dsec">
+                <h2>Payment plan</h2>
+                <FactTable rows={plan} head={["Stage", "Amount"]} />
+              </section>
+            )}
+
+            {showRera && (
+              <section id="rera" className="block dsec">
+                <h2>MahaRERA and possession</h2>
+                <dl className="specs drera">
+                  <div><dt>MahaRERA no.</dt><dd>{p.rera}</dd></div>
+                  {p.possession && <div><dt>Possession</dt><dd>{p.possession}</dd></div>}
+                </dl>
+                <p className="dnote">Check the registration on the <a className="text-link" href="https://maharera.maharashtra.gov.in/" target="_blank" rel="noopener noreferrer">MahaRERA website</a>.</p>
+              </section>
             )}
 
             <div className="block">
@@ -134,16 +280,6 @@ export default async function PropertyPage({ params }: Props) {
               </ul>
             </div>
 
-            <div className="block">
-              <h2>Location</h2>
-              <iframe
-                className="map-frame"
-                src={safeMapEmbed(p.map_url) || `https://www.google.com/maps?q=${encodeURIComponent(`${p.locality}, Mira Road East, Maharashtra`)}&output=embed`}
-                title={`Map of ${p.locality}, Mira Road`}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-              />
-            </div>
           </div>
 
           <div className="detail-side">
@@ -155,6 +291,7 @@ export default async function PropertyPage({ params }: Props) {
             <div className="enquire-body">
               <a className="btn btn-wa btn-block" href={waLink(s.contact.whatsapp, msg)} target="_blank" rel="noopener noreferrer"><IconWA /> Enquire on WhatsApp</a>
               <a className="btn btn-block" href={`tel:${s.contact.phone}`}><I n="phone" /> Call {s.contact.phoneDisplay}</a>
+              {brochure && brochure !== "#" && <a className="btn btn-block" href={brochure} target="_blank" rel="noopener noreferrer" download><I n="download" /> Download brochure</a>}
               <SaveButton slug={p.slug} title={p.title} variant="button" />
               <div className="enquire-agent">
                 {s.brand?.logo ? (

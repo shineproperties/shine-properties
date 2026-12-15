@@ -180,6 +180,7 @@ export const DEMO_PROPERTIES: Property[] = seeds.map((s, i) => {
     map_url: null,
     seo_title: null,
     seo_description: null,
+    details: {},
     created_at: ts,
     updated_at: ts,
     ...s,

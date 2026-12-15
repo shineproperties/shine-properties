@@ -2,10 +2,24 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Area, Box, ImagesEditor, Lines, Loading, SaveBar, Seg, Select, Switch, Text, useAdmin, useLoad, useUnsaved } from "@/components/admin/ui";
+import { Area, Box, ImagesEditor, Lines, Loading, SaveBar, Seg, Select, SingleImage, Switch, Text, useAdmin, useLoad, useUnsaved } from "@/components/admin/ui";
 import { I } from "@/components/icons";
 import { inr, priceText, slugify } from "@/lib/format";
-import type { Category, Property, Settings } from "@/lib/types";
+import type { Category, Fact, Property, PropertyDetails, Settings } from "@/lib/types";
+import { FileField, RowsEditor } from "@/components/admin/RowsEditor";
+
+/** Drops empty rows so untouched sections stay hidden on the website. */
+function cleanDetails(d: PropertyDetails): PropertyDetails {
+  const full = (r: Record<string, string>) => Object.values(r).some((v) => (v || "").trim());
+  const out: PropertyDetails = {};
+  for (const [k, v] of Object.entries(d || {})) {
+    if (Array.isArray(v)) {
+      const rows = (v as any[]).map((r) => (typeof r === "string" ? r.trim() : r)).filter((r) => (typeof r === "string" ? r : full(r)));
+      if (rows.length) (out as any)[k] = rows;
+    } else if (typeof v === "string" && v.trim()) (out as any)[k] = v.trim();
+  }
+  return out;
+}
 
 const AMENITIES = ["Swimming pool", "Gymnasium", "Clubhouse", "Podium garden", "Children's play area", "Jogging track", "Lift", "24×7 security", "CCTV", "Power backup", "Covered parking", "Multi-level parking", "Intercom", "Fire safety", "Rainwater harvesting", "Gated society", "Water storage", "Indoor games", "Senior citizen area", "Party hall"];
 
@@ -14,7 +28,7 @@ const blank = (): Property => ({
   price: null, price_max: null, price_label: null, deposit: null, bhk_min: 2, bhk_max: 2, configurations: null,
   carpet_min: null, carpet_max: null, locality: "Mira Road East", address: null, builder: null, possession: null, rera: null,
   furnishing: null, floor: null, age: null, parking: null, facing: null, description: "", highlights: [], amenities: [],
-  images: [], map_url: null, seo_title: null, seo_description: null, created_at: "", updated_at: "",
+  images: [], map_url: null, seo_title: null, seo_description: null, details: {}, created_at: "", updated_at: "",
 });
 
 /** "85,00,000" or "85 lakh" style input → 8500000. Empty → null. */
@@ -45,7 +59,7 @@ export default function PropertyEditor() {
   const [errs, setErrs] = useState<Errs>({});
   useUnsaved(dirty);
 
-  useEffect(() => { if (data?.row) setP(data.row); }, [data]);
+  useEffect(() => { if (data?.row) setP({ ...data.row, details: data.row.details || {} }); }, [data]);
 
   if (err) return <div className="adm-body"><div className="err-box"><I n="alert" />{err}</div></div>;
   if (data && !data.row) return <div className="adm-body"><div className="box empty-box"><strong>This property no longer exists</strong><Link className="abtn" href="/admin/properties">Back to properties</Link></div></div>;
@@ -54,6 +68,12 @@ export default function PropertyEditor() {
   const settings = data.settings as Settings;
   const set = <K extends keyof Property>(k: K, v: Property[K]) => { setP((x) => ({ ...x!, [k]: v })); setDirty(true); };
   const cat = p.category;
+  const d = p.details || {};
+  const setD = <K extends keyof PropertyDetails>(k: K, v: PropertyDetails[K]) => set("details", { ...d, [k]: v });
+  const factCols = (a: string, b: string, pa: string, pb: string) => [
+    { key: "label" as const, label: a, placeholder: pa },
+    { key: "value" as const, label: b, placeholder: pb },
+  ];
 
   function validate(x: Property): Errs {
     const e: Errs = {};
@@ -66,7 +86,7 @@ export default function PropertyEditor() {
   }
 
   async function save(status?: Property["status"]) {
-    const next = { ...p!, status: status || p!.status };
+    const next = { ...p!, status: status || p!.status, details: cleanDetails(p!.details || {}) };
     const e = validate(next);
     setErrs(e);
     if (Object.keys(e).length) {
@@ -186,7 +206,42 @@ export default function PropertyEditor() {
           </div>
         </Box>
 
-        <Box title="7. Google search (optional)" help="Leave these empty and the website writes them for you. Fill them only for custom text on Google.">
+        <Box title="7. Project facts and price list" help="Everything from here down is optional. A section only appears on the website once you fill it in.">
+          <div className="stack">
+            <RowsEditor<Fact> label="Project facts" help="shown in the facts grid at the top" addLabel="Add a fact"
+              rows={d.facts} onChange={(v) => setD("facts", v)} cols={factCols("Fact", "Value", "Land area", "3.5 acres")} />
+            <RowsEditor<{ type: string; size: string; price: string }> label="Price list" help="one row per home type" addLabel="Add a home type"
+              rows={d.units} onChange={(v) => setD("units", v)}
+              cols={[{ key: "type", label: "Home type", placeholder: "2 BHK" }, { key: "size", label: "Carpet area", placeholder: "665–702 sq ft" }, { key: "price", label: "Price", placeholder: "₹1.25 Cr onwards" }]} />
+            <RowsEditor<{ title: string; image: string }> label="Floor plans" addLabel="Add a floor plan" folder="floor-plans"
+              rows={d.floorPlans} onChange={(v) => setD("floorPlans", v)}
+              cols={[{ key: "title", label: "Title", placeholder: "2 BHK, 665 sq ft" }, { key: "image", label: "Plan image", kind: "image" }]} />
+          </div>
+        </Box>
+
+        <Box title="8. Location advantages">
+          <RowsEditor<Fact> label="Nearby places" help="place and distance or travel time" addLabel="Add a place"
+            rows={d.nearby} onChange={(v) => setD("nearby", v)} cols={factCols("Place", "Distance", "Mira Road station", "2.2 km")} />
+        </Box>
+
+        <Box title="9. Specifications and payment plan">
+          <div className="stack">
+            <RowsEditor<Fact> label="Specifications" addLabel="Add a specification"
+              rows={d.specs} onChange={(v) => setD("specs", v)} cols={factCols("Item", "Detail", "Flooring", "Vitrified tiles in all rooms")} />
+            <RowsEditor<Fact> label="Payment plan" addLabel="Add a stage"
+              rows={d.paymentPlan} onChange={(v) => setD("paymentPlan", v)} cols={factCols("Stage", "Amount", "On booking", "10%")} />
+          </div>
+        </Box>
+
+        <Box title="10. Video, brochure and master plan">
+          <div className="g2">
+            <Text label="YouTube video link" hint="optional" value={d.video} onChange={(v) => setD("video", v)} placeholder="https://youtu.be/…" />
+            <FileField label="Brochure" hint="PDF, optional" accept="application/pdf" value={d.brochure} onChange={(v) => setD("brochure", v)} />
+            <SingleImage label="Master plan" value={d.masterPlan} onChange={(v) => setD("masterPlan", v)} folder="master-plans" />
+          </div>
+        </Box>
+
+        <Box title="11. Google search (optional)" help="Leave these empty and the website writes them for you. Fill them only for custom text on Google.">
           <div className="g2">
             <div className="stack">
               <Text label="Google title" max={60} value={p.seo_title} onChange={(v) => set("seo_title", v || null)} placeholder={`${p.title || "Project name"}, ${p.locality}`} />

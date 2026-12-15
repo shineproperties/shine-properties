@@ -26,15 +26,15 @@ function cached<T>(fn: () => Promise<T>, key: string, tag: string): () => Promis
 }
 
 const PROPERTY_COLUMNS =
-  "id,slug,title,category,status,featured,sort_order,price,price_max,price_label,deposit,bhk_min,bhk_max,configurations,carpet_min,carpet_max,locality,address,builder,possession,rera,furnishing,floor,age,parking,facing,description,highlights,amenities,images,map_url,seo_title,seo_description,created_at,updated_at";
+  "id,slug,title,category,status,featured,sort_order,price,price_max,price_label,deposit,bhk_min,bhk_max,configurations,carpet_min,carpet_max,locality,address,builder,possession,rera,furnishing,floor,age,parking,facing,description,highlights,amenities,images,map_url,seo_title,seo_description,details,created_at,updated_at";
 
 const fetchProperties = cached(
   async (): Promise<Property[]> => {
     const db = publicDb();
-    if (!db) return (await readDemo()).properties.filter((p) => p.status === "published");
+    if (!db) return (await readDemo()).properties.filter((p) => p.status === "published").map((p) => ({ ...p, details: p.details || {} }));
     const { data, error } = await db.from("properties").select(PROPERTY_COLUMNS).eq("status", "published");
     if (error) throw new Error(`properties: ${error.message}`);
-    return (data as Property[]) ?? [];
+    return ((data as Property[]) ?? []).map((p) => ({ ...p, details: p.details || {} }));
   },
   "properties-v1",
   "properties"

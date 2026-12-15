@@ -58,9 +58,12 @@ create table if not exists properties (
   map_url text,
   seo_title text,
   seo_description text,
+  -- Optional page sections (price list, floor plans, FAQs…). Empty = section hidden.
+  details jsonb not null default '{}'::jsonb check (jsonb_typeof(details) = 'object'),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+alter table properties add column if not exists details jsonb not null default '{}'::jsonb;
 -- Indexes match the queries the site and admin actually run.
 create index if not exists properties_status_cat_idx on properties (status, category, sort_order);
 create index if not exists properties_status_price_idx on properties (status, price);

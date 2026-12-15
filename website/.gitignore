@@ -7,3 +7,7 @@ next-env.d.ts
 .demo-db.json
 .demo-db.json.tmp
 .demo-uploads
+
+# Old local update bundles, not part of the site
+.update-*.zip
+.update-*.zip.done

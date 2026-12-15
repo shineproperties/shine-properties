@@ -43,8 +43,32 @@ export interface Property {
   map_url: string | null;
   seo_title: string | null;
   seo_description: string | null;
+  /** Optional page sections. Every one is skipped on the website when empty. */
+  details: PropertyDetails;
   created_at: string;
   updated_at: string;
+}
+
+/** A label + value pair, e.g. "Land area" / "3.5 acres". */
+export interface Fact { label: string; value: string }
+
+export interface PropertyDetails {
+  /** Extra rows for the facts grid: land area, towers, floors, total homes… */
+  facts?: Fact[];
+  /** Price list: one row per home type. */
+  units?: { type: string; size: string; price: string }[];
+  floorPlans?: { title: string; image: string }[];
+  /** Location advantages: place + distance or travel time. */
+  nearby?: Fact[];
+  /** Specifications, e.g. "Flooring" / "Vitrified tiles". */
+  specs?: Fact[];
+  /** Construction-linked payment plan, e.g. "On booking" / "10%". */
+  paymentPlan?: Fact[];
+  /** YouTube link. */
+  video?: string;
+  /** Brochure file (PDF) link. */
+  brochure?: string;
+  masterPlan?: string;
 }
 
 export interface Post {
