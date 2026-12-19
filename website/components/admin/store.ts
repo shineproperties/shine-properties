@@ -30,8 +30,12 @@ export interface Store {
   peekSettings?(): Settings | null;
 }
 
-/** Shrinks photos in the browser before upload: max 2000px wide, WebP ~85%. A 6 MB phone photo becomes ~300–600 KB. */
-export async function compress(file: File, maxW = 2560, quality = 0.92): Promise<Blob> {
+/**
+ * Shrinks photos in the browser before upload: max 2400px wide, WebP at 88%.
+ * Sharp on any screen (the site serves a smaller copy to each device), and a 6 MB phone photo becomes ~500–900 KB.
+ * Photos already smaller than that are uploaded as they are, never enlarged or compressed again.
+ */
+export async function compress(file: File, maxW = 2400, quality = 0.88): Promise<Blob> {
   if (!/^image\/(jpe?g|png|webp|heic|heif)$/i.test(file.type)) return file;
   try {
     const bmp = await createImageBitmap(file);
@@ -46,6 +50,12 @@ export async function compress(file: File, maxW = 2560, quality = 0.92): Promise
     return file;
   }
 }
+
+/** Long side of a photo in pixels, or 0 if the browser can't read it. Used to warn about photos too small to look sharp. */
+export async function photoSize(file: File): Promise<number> {
+  try { const b = await createImageBitmap(file); const n = Math.max(b.width, b.height); b.close(); return n; } catch { return 0; }
+}
+export const SHARP_MIN = 1200;
 
 /* ---------------- Supabase (live) ---------------- */
 function supabaseStore(): Store {

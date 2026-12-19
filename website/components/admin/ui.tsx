@@ -1,6 +1,7 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
 import type { Store, Table } from "./store";
+import { photoSize, SHARP_MIN } from "./store";
 import { imgUrl } from "@/lib/img";
 import { toast } from "@/lib/shortlist";
 import type { Img, Settings } from "@/lib/types";
@@ -173,6 +174,7 @@ export function ImagesEditor({ images, onChange, folder }: { images: Img[]; onCh
     const list = all.filter((f) => f.type.startsWith("image/"));
     if (list.length < all.length) notify("Some files were skipped because they are not images.", true);
     if (!list.length) return;
+    warnSmall(list);
     setBusy((b) => b + list.length);
     // Upload in parallel, keep the order the user picked.
     const results = await Promise.all(list.map((f) =>
@@ -229,6 +231,18 @@ export function ImagesEditor({ images, onChange, folder }: { images: Img[]; onCh
   );
 }
 
+/** Warns, without blocking, when a photo is too small to look sharp on the website. */
+async function warnSmall(files: File[]) {
+  const sizes = await Promise.all(files.map(photoSize));
+  const small = files.filter((_, i) => sizes[i] > 0 && sizes[i] < SHARP_MIN);
+  if (!small.length) return;
+  const one = small.length === 1;
+  notify(
+    `${one ? `“${small[0].name}” is only ${sizes[files.indexOf(small[0])]} pixels` : `${small.length} photos are under ${SHARP_MIN} pixels`} and will look blurry on the website. Upload the full-size ${one ? "photo" : "photos"} if you have ${one ? "it" : "them"}.`,
+    true
+  );
+}
+
 export function SingleImage({ value, onChange, folder, label = "Photo" }: { value: string | null | undefined; onChange: (v: string) => void; folder: string; label?: string }) {
   const { s } = useAdmin();
   const [busy, setBusy] = useState(false);
@@ -236,6 +250,7 @@ export function SingleImage({ value, onChange, folder, label = "Photo" }: { valu
   async function pick(f?: File) {
     if (!f) return;
     if (!f.type.startsWith("image/")) return notify("Please choose an image file.", true);
+    warnSmall([f]);
     setBusy(true);
     try { onChange(await s.upload(f, folder)); notify("Photo uploaded. Press Save to publish."); }
     catch (e: any) { notify(e.message, true); }
