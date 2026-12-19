@@ -6,7 +6,7 @@ import type { Partner, Post, Property, Review, Settings } from "./types";
 import { unsplash } from "./img";
 
 export const DEFAULT_SETTINGS: Settings = {
-  brand: { logo: "/brand/company-logo.webp", showName: false },
+  brand: { logo: "/brand/shine-logo.webp", showName: true },
   marquee: {
     enabled: true,
     speed: 40,
@@ -36,14 +36,15 @@ export const DEFAULT_SETTINGS: Settings = {
     directions: "https://www.google.com/maps/dir/?api=1&destination=SHINE+PROPERTIES+Realestate+Agent+in+Miraroad,+Sheetal+Nagar,+Mira+Road+East,+Maharashtra+401107",
     reviewsUrl: "https://www.google.com/maps/search/?api=1&query=Shine+Properties+Sheetal+Nagar+Mira+Road+East",
     writeReviewUrl: "https://g.page/r/CeLIoi9z2oNkEAg/review",
+    requirementsForm: "https://crm.shineproperties.in/f/wwwshinepropertiesin",
   },
   rating: { value: "4.8", count: "" },
   hours: { "0": [10, 20], "1": null, "2": [10, 20], "3": [10, 20], "4": [10, 20], "5": [10, 20], "6": [10, 20] },
   socials: [
-    { key: "ig", name: "Instagram", url: "https://www.instagram.com/shinepropertiesmumbai" },
-    { key: "fb", name: "Facebook", url: "https://www.facebook.com/Shine-Properties-103551015585458" },
-    { key: "yt", name: "YouTube", url: "https://www.youtube.com/channel/UCQe-63QMLMIUkXfVzPSAZsQ" },
-    { key: "x", name: "X (Twitter)", url: "https://twitter.com/shineproperty_" },
+    { key: "ig", name: "Instagram", url: "https://www.instagram.com/shine_properties_mumbai/" },
+    { key: "fb", name: "Facebook", url: "https://www.facebook.com/shinepropertiesmumbai" },
+    { key: "yt", name: "YouTube", url: "https://www.youtube.com/@ShineProperties" },
+    { key: "x", name: "X (Twitter)", url: "https://x.com/shineproperty_" },
   ],
   rera: "",
   hero: {
@@ -51,7 +52,31 @@ export const DEFAULT_SETTINGS: Settings = {
     title: "New homes in Mira Road, chosen with care.",
     subtitle: "Handpicked new projects, verified resale flats and rentals — with the paperwork checked before you sign.",
     image: unsplash("1545324418-cc1a3fa10c00"),
+    slides: [
+      {
+        image: unsplash("1582407947304-fd86f028f716"),
+        title: "Compare Mira Road's new projects side by side.",
+        subtitle: "Carpet area, all-inclusive price and possession date for every project we list.",
+      },
+      {
+        image: unsplash("1460317442991-0ec209397118"),
+        title: "Resale flats with the papers checked.",
+        subtitle: "Ready homes across Mira Road East, with title and society documents verified before you pay a token.",
+      },
+      {
+        image: unsplash("1493809842364-78817add7ffb"),
+        title: "Flats for rent, agreement included.",
+        subtitle: "Furnished and semi-furnished homes, with the rent agreement and police verification handled.",
+      },
+      {
+        image: unsplash("1574362848149-11496d93a7c7"),
+        title: "Home loans and registration from one office.",
+        subtitle: "Help with the loan, the agreement and registration, from the first visit to the keys.",
+      },
+    ],
   },
+  about: { name: "", role: "Founder, Shine Properties", photo: "", bio: "" },
+  analytics: { gaId: "", searchConsole: "" },
   stats: [
     { value: "4.8★", label: "Google rating" },
     { value: "300+", label: "Homes listed in Mira Road" },

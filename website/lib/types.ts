@@ -147,17 +147,31 @@ export interface Settings {
     directions: string;
     reviewsUrl: string;
     writeReviewUrl: string;
+    /** Online requirements form (Bhumi CRM). Shown on the contact page. Empty = the WhatsApp form. */
+    requirementsForm: string;
   };
   rating: { value: string; count: string };
   /** 0 = Sunday … 6 = Saturday. null = closed. [openHour, closeHour] in 24h IST. */
   hours: Record<string, [number, number] | null>;
   socials: { key: "ig" | "fb" | "yt" | "x" | "in"; name: string; url: string }[];
   rera: string;
-  hero: { eyebrow: string; title: string; subtitle: string; image: string };
+  /** Slide 1 is title/subtitle/image. `slides` are slides 2 to 5; a slide without a photo is skipped. */
+  hero: { eyebrow: string; title: string; subtitle: string; image: string; slides: HeroSlide[] };
+  /** Founder profile on the About page. Hidden until a name and write-up are filled in. */
+  about: { name: string; role: string; photo: string; bio: string };
+  /** Google Analytics 4 ID (G-XXXX) and the Search Console HTML-tag code. Empty = off. */
+  analytics: { gaId: string; searchConsole: string };
   stats: { value: string; label: string }[];
   localities: string[];
   /** Side banner on every new-project page. Only claims the business actually offers. */
   promo: { enabled: boolean; title: string; points: PromoPoint[]; /** Second panel: real numbers only. Empty = no second panel. */ stats: PromoPoint[] };
+}
+
+export interface HeroSlide {
+  image: string;
+  /** Empty = uses the slide 1 headline. */
+  title: string;
+  subtitle: string;
 }
 
 export interface PromoPoint {

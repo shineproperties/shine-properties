@@ -72,8 +72,14 @@ export function mergeSettings(stored: Partial<Settings> | null | undefined): Set
     directions: safeHref(c.directions),
     reviewsUrl: safeHref(c.reviewsUrl),
     writeReviewUrl: safeHref(c.writeReviewUrl),
+    requirementsForm: /^https:\/\/[^\s"<>]+$/i.test((c.requirementsForm || "").trim()) ? c.requirementsForm.trim() : "",
     mapsEmbed: safeMapEmbed(c.mapsEmbed) || "",
   };
+  out.hero = { ...out.hero, slides: (Array.isArray(out.hero.slides) ? out.hero.slides : []).slice(0, 4) };
+  // Only a real GA4 ID or Search Console code reaches the page.
+  const ga = (out.analytics.gaId || "").trim().toUpperCase();
+  const gsc = (out.analytics.searchConsole || "").trim().replace(/^.*content=["']?([^"'\s>]+).*$/i, "$1");
+  out.analytics = { gaId: /^G-[A-Z0-9]{4,16}$/.test(ga) ? ga : "", searchConsole: /^[A-Za-z0-9_-]{10,100}$/.test(gsc) ? gsc : "" };
   out.socials = (out.socials || []).map((x) => ({ ...x, url: safeHref(x.url) }));
   out.marquee = { ...out.marquee, items: (out.marquee.items || []).map((it) => ({ ...it, link: safeHref(it.link, "/") })) };
   return out;

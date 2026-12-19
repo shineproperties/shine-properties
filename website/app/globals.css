@@ -103,7 +103,7 @@ ul, ol { margin: 0; padding: 0; }
 .header-row { display: flex; align-items: center; gap: 24px; height: var(--header-h); }
 .brand { display: flex; align-items: center; gap: 12px; flex: none; min-width: 0; }
 .brand-mark { width: 40px; height: 40px; border-radius: var(--r); flex: none; }
-.brand-logo { height: 46px; width: auto; max-width: 210px; object-fit: contain; flex: none; }
+.brand-logo { height: 60px; width: auto; max-width: 210px; object-fit: contain; flex: none; }
 .brand-logo.on-dark { background: #fff; padding: 6px 10px; border-radius: var(--r); height: 56px; }
 @media (max-width: 420px) { .brand-logo { height: 38px; max-width: 150px; } }
 .brand-text { display: grid; line-height: 1.15; }
@@ -320,10 +320,30 @@ ul, ol { margin: 0; padding: 0; }
 /* ---------- Hero: full-bleed photo, centred headline, search on top (structure follows the office's current site) ---------- */
 .hero { position: relative; isolation: isolate; color: #fff; background: var(--ink-deep); }
 .hero-bg { position: absolute; inset: 0; z-index: -2; overflow: hidden; }
-.hero-bg img { width: 100%; height: 100%; object-fit: cover; }
+.hero-bg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.04); transition: opacity .9s ease, transform 6s ease-out; }
+.hero-bg img.on { opacity: 1; transform: none; }
 .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(13 31 26 / .55) 0%, rgb(13 31 26 / .72) 55%, rgb(13 31 26 / .9) 100%); }
 .hero-inner { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: min(82vh, 780px); padding-block: clamp(56px, 9vw, 120px) clamp(40px, 6vw, 80px); }
-.hero h1 { font-size: clamp(2.4rem, 5.8vw, 5.2rem); letter-spacing: -0.035em; line-height: 1.02; color: #fff; max-width: 16ch; }
+.hero-title { font-size: clamp(2.4rem, 5.8vw, 5.2rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1.02; color: #fff; max-width: 16ch; margin-inline: auto; text-wrap: balance; }
+/* Every slide sits in the same cell, so the block is as tall as the longest one and nothing below jumps. */
+.hero-text { display: grid; width: 100%; }
+.hero-slide { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity .5s ease, transform .5s ease, visibility 0s linear .5s; }
+.hero-slide.on { opacity: 1; visibility: visible; transform: none; transition: opacity .6s ease .15s, transform .6s ease .15s, visibility 0s; }
+.hero-dots { display: flex; align-items: center; gap: 6px; margin-top: 20px; }
+.hero-dot, .hero-pause { display: grid; place-items: center; height: 28px; border: 0; background: none; padding: 0; cursor: pointer; color: #fff; }
+.hero-dot { width: 34px; }
+.hero-dot span { display: block; width: 100%; height: 3px; border-radius: 3px; background: rgb(255 255 255 / .32); overflow: hidden; position: relative; }
+.hero-dot span::after { content: ""; position: absolute; inset: 0; background: var(--sun); transform: scaleX(0); transform-origin: left; }
+.hero-dot[aria-current] span::after { transform: scaleX(1); }
+.hero-dot span[data-run]::after { animation: hero-fill linear forwards; animation-duration: inherit; }
+@keyframes hero-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.hero-pause { width: 28px; border-radius: 50%; color: #d3ddd8; }
+.hero-pause svg { width: 14px; height: 14px; }
+.hero-pause:focus-visible, .hero-dot:focus-visible { outline: 2px solid var(--sun); outline-offset: 2px; border-radius: 4px; }
+@media (hover: hover) { .hero-pause:hover { color: #fff; } .hero-dot:hover span { background: rgb(255 255 255 / .55); } }
+@media (prefers-reduced-motion: reduce) {
+  .hero-bg img, .hero-slide, .hero-slide.on { transition: opacity .2s linear, visibility 0s; transform: none; }
+}
 .hero-sub { margin-top: 18px; font-size: clamp(1.02rem, 1.4vw, 1.25rem); color: #d3ddd8; max-width: 56ch; }
 .hero-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 26px; margin: 22px 0 34px; font-size: .97rem; font-weight: 600; color: #fff; }
 .hero-facts > * { display: inline-flex; align-items: center; gap: 8px; min-height: 24px; }
@@ -946,3 +966,18 @@ textarea.input { height: auto; min-height: 130px; padding: 12px 14px; resize: ve
 .dd-sheet .dd-list { padding: 8px 10px 14px; max-height: none; flex: 1; }
 .dd-sheet .dd-opt { min-height: 54px; font-size: 1.05rem; padding: 12px 14px; }
 @media (prefers-reduced-motion: reduce) { .dd-pop, .dd-sheet, .dd-scrim { animation: none; } }
+
+/* Requirements form from the CRM. It can't tell us its height, so the frame is sized to fit it. */
+.crm-wrap { min-width: 0; }
+.crm-frame { display: block; width: 100%; height: 1960px; border: 1px solid var(--line); border-radius: 10px; background: #f8fafc; }
+@media (max-width: 600px) { .crm-frame { height: 2120px; } }
+
+/* About page: founder profile */
+.founder { display: grid; grid-template-columns: minmax(220px, 360px) minmax(0, 1fr); gap: clamp(28px, 5vw, 80px); align-items: center; }
+.founder-photo { position: relative; aspect-ratio: 4 / 5; border-radius: var(--r-lg); overflow: hidden; background: var(--concrete-2); }
+.founder-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.founder-copy { display: grid; gap: 14px; max-width: 64ch; }
+.founder-copy h2 { font-size: clamp(1.75rem, 3.2vw, 2.6rem); }
+.founder-role { font-weight: 600; color: var(--ink); margin-top: -6px; }
+.founder-copy p:not(.founder-role) { color: var(--muted); white-space: pre-line; }
+@media (max-width: 760px) { .founder { grid-template-columns: 1fr; } .founder-photo { max-width: 320px; } }

@@ -90,7 +90,7 @@ export function NavMenu({ counts }: { counts: Counts }) {
           </div>
         </div>
         {link("/services", "Services")}
-        {link("/blog", "Guides")}
+        {link("/blog", "Blog")}
         {link("/about", "About")}
         {link("/contact", "Contact")}
         <Link href="/new-projects" className="btn nav-new" aria-current={is("/new-projects") ? "page" : undefined}>

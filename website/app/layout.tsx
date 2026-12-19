@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     "Shine Properties is a trusted real estate office in Sheetal Nagar, Mira Road East. New projects, resale flats and rentals across Mira Road, with home loans, legal paperwork and interiors.",
   applicationName: SITE_NAME,
   formatDetection: { telephone: false },
-  icons: { icon: "/icon.svg", apple: "/apple-icon.png" },
+  icons: { icon: "/icon.png", apple: "/apple-icon.png" },
 };
 
 export const viewport: Viewport = {

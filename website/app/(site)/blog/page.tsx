@@ -15,7 +15,7 @@ export async function generateMetadata({ searchParams }: Props) {
   const { page, tag } = await searchParams;
   const n = Number(page) || 1;
   return pageMeta({
-    title: `Mira Road property guides: buying, renting and home loans${n > 1 ? ` (page ${n})` : ""}`,
+    title: `Shine Properties blog: buying, renting and home loans in Mira Road${n > 1 ? ` (page ${n})` : ""}`,
     description: "Practical guides on buying, renting and investing in Mira Road East: new projects, carpet area, home loans, stamp duty, leave and licence and more, from Shine Properties.",
     path: n > 1 ? `/blog?page=${n}` : "/blog",
     noindex: !!tag,
@@ -35,10 +35,10 @@ export default async function BlogIndex({ searchParams }: Props) {
 
   return (
     <>
-      <PageHead trail={[{ name: "Home", href: "/" }, { name: "Guides" }]} title="Guides for buying and renting in Mira Road" lede="Plain-language advice from our office: what to check, what it costs and how to avoid surprises.">
+      <PageHead trail={[{ name: "Home", href: "/" }, { name: "Blog" }]} title="Blog: buying and renting in Mira Road" lede="Plain-language advice from our office: what to check, what it costs and how to avoid surprises.">
         {tags.length > 0 && (
           <nav className="tabs" aria-label="Topics">
-            <Link href="/blog" aria-current={!tag ? "page" : undefined} scroll={false}>All guides<span className="count num">{all.length}</span></Link>
+            <Link href="/blog" aria-current={!tag ? "page" : undefined} scroll={false}>All posts<span className="count num">{all.length}</span></Link>
             {tags.map((t) => <Link key={t} href={`/blog?tag=${encodeURIComponent(t)}`} aria-current={tag === t ? "page" : undefined} scroll={false}>{t}</Link>)}
           </nav>
         )}
@@ -46,7 +46,7 @@ export default async function BlogIndex({ searchParams }: Props) {
 
       <section className="results">
         <div className="wrap">
-          {!list.length && <div className="empty"><h2>No guides yet</h2><p>New guides are being written. Check back soon.</p></div>}
+          {!list.length && <div className="empty"><h2>No blog posts yet</h2><p>New posts are being written. Check back soon.</p></div>}
           {lead && (
             <article className="post post-lead">
               <div className="post-media">
@@ -75,7 +75,7 @@ export default async function BlogIndex({ searchParams }: Props) {
         </div>
       </section>
       <Cta s={s} />
-      <JsonLd data={breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Guides", path: "/blog" }])} />
+      <JsonLd data={breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Blog", path: "/blog" }])} />
     </>
   );
 }

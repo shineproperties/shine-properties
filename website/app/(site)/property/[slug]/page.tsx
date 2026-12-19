@@ -278,6 +278,7 @@ export default async function PropertyPage({ params }: Props) {
                   <li key={t}><I n="check" /><span>{t}</span></li>
                 ))}
               </ul>
+              <p className="dnote">Details, prices and photos on this page are indicative and can change. Please confirm them with the builder or owner and on MahaRERA before you book. <Link className="text-link" href="/disclaimer">Read the disclaimer</Link>.</p>
             </div>
 
           </div>

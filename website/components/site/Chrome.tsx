@@ -5,7 +5,6 @@ import { Logo } from "./Logo";
 import { NavMenu } from "./NavMenu";
 import { ShortlistLink } from "./ShortlistLink";
 import { waLink } from "@/lib/format";
-import { LEGAL_NAME } from "@/lib/config";
 import { Pic } from "./Pic";
 
 /** Repeats items until one copy is wider than any screen, then renders two copies and slides by -50% for a seamless loop. */
@@ -69,7 +68,7 @@ export function Footer({ s }: { s: Settings }) {
           <Link href="/" className="brand" aria-label={s.brand?.logo && !s.brand.showName ? "Shine Properties home" : undefined}>
             <Logo s={s} dark />
           </Link>
-          <p>{LEGAL_NAME}<br />{s.contact.address}</p>
+          <p>{s.contact.address}</p>
           {s.rera && <p>MahaRERA agent registration: <strong style={{ color: "#fff" }}>{s.rera}</strong></p>}
           <div className="socials">
             {s.socials.map((x) => (
@@ -92,8 +91,9 @@ export function Footer({ s }: { s: Settings }) {
           <ul>
             <li><Link href="/about">About us</Link></li>
             <li><Link href="/services">Services</Link></li>
-            <li><Link href="/blog">Guides</Link></li>
+            <li><Link href="/blog">Blog</Link></li>
             <li><Link href="/contact">Contact</Link></li>
+            <li><Link href="/disclaimer">Disclaimer</Link></li>
           </ul>
         </nav>
         <div>
@@ -102,12 +102,16 @@ export function Footer({ s }: { s: Settings }) {
             <li><a href={`tel:${s.contact.phone}`} className="num">{s.contact.phoneDisplay}</a></li>
             <li><a href={waLink(s.contact.whatsapp, "Hi Shine Properties, I have a property enquiry.")} target="_blank" rel="noopener noreferrer">WhatsApp us</a></li>
             <li><a href={`mailto:${s.contact.email}`}>{s.contact.email}</a></li>
+            {s.contact.requirementsForm && <li><a href={s.contact.requirementsForm} target="_blank" rel="noopener noreferrer">Submit your requirements</a></li>}
             <li>Tuesday to Sunday, 10 AM to 8 PM<br />Closed on Mondays</li>
           </ul>
         </div>
       </div>
       <div className="wrap footer-base">
-        <p>© {new Date().getFullYear()} Shine Properties. Prices and availability change often, so please confirm details with our office.</p>
+        <p>
+          © {new Date().getFullYear()} Shine Properties · www.shineproperties.in. Project details, prices and photos are indicative and can change without notice; they are not an offer. Please confirm everything with the builder and the MahaRERA website before you book.{" "}
+          <Link href="/disclaimer">Read the full disclaimer</Link>.
+        </p>
         <a href="#top">Back to top</a>
       </div>
     </footer>

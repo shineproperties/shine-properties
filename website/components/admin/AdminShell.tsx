@@ -9,7 +9,7 @@ import { BrandMark, I } from "@/components/icons";
 const NAV: { grp?: string; href: string; label: string; icon: string }[] = [
   { href: "/admin", label: "Dashboard", icon: "dash" },
   { grp: "Listings", href: "/admin/properties", label: "Properties", icon: "home" },
-  { href: "/admin/blog", label: "Guides (blog)", icon: "doc" },
+  { href: "/admin/blog", label: "Blog", icon: "doc" },
   { grp: "Website", href: "/admin/marquee", label: "Top banner", icon: "mega" },
   { href: "/admin/popup", label: "Welcome popup", icon: "window" },
   { href: "/admin/partners", label: "Builder partners", icon: "building" },

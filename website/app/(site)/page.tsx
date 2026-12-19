@@ -7,6 +7,7 @@ import { formatDate } from "@/lib/format";
 import { unsplash } from "@/lib/img";
 import { PropertyCard } from "@/components/site/PropertyCard";
 import { HeroSearch } from "@/components/site/HeroSearch";
+import { HeroSlides } from "@/components/site/HeroSlides";
 import { Pic, Placeholder } from "@/components/site/Pic";
 import { Cta, JsonLd, Reviews, Stars, VisitOffice } from "@/components/site/Blocks";
 import { OpenStatus } from "@/components/site/OpenStatus";
@@ -30,24 +31,21 @@ export default async function Home() {
   const totalNew = catalog.count("new");
   const areas = s.localities.map((l) => [l, catalog.localityCounts.get(l) || 0] as const);
   const title = s.hero.title.replace(/\*/g, "");
+  const slides = [
+    { image: s.hero.image, title, subtitle: s.hero.subtitle },
+    ...s.hero.slides.filter((x) => x.image).map((x) => ({ image: x.image, title: (x.title || title).replace(/\*/g, ""), subtitle: x.subtitle || (x.title ? "" : s.hero.subtitle) })),
+  ].filter((x) => x.image);
 
   return (
     <>
-      <section className="hero">
-        <div className="hero-bg">
-          <Pic src={s.hero.image} alt="" priority widths={[640, 960, 1440, 1920, 2560]} sizes="100vw" quality={68} width={1920} height={1080} />
+      <HeroSlides slides={slides}>
+        <div className="hero-facts">
+          <OpenStatus hours={s.hours} />
+          <span><Stars /> <span className="num">{s.rating.value}</span> on Google</span>
+          <span><b className="num">{totalNew}</b> new projects listed</span>
         </div>
-        <div className="wrap hero-inner">
-          <h1>{title}</h1>
-          <p className="hero-sub">{s.hero.subtitle}</p>
-          <div className="hero-facts">
-            <OpenStatus hours={s.hours} />
-            <span><Stars /> <span className="num">{s.rating.value}</span> on Google</span>
-            <span><b className="num">{totalNew}</b> new projects listed</span>
-          </div>
-          <HeroSearch localities={s.localities} />
-        </div>
-      </section>
+        <HeroSearch localities={s.localities} />
+      </HeroSlides>
 
       <section className="section" aria-labelledby="np-title">
         <div className="wrap">
@@ -172,10 +170,10 @@ export default async function Home() {
           <div className="wrap">
             <div className="sec-head">
               <div>
-                <h2 id="blog-title">Guides before you buy or rent</h2>
+                <h2 id="blog-title">From our blog</h2>
                 <p>Plain-language answers to the questions families ask us every week.</p>
               </div>
-              <Link className="text-link" href="/blog">All guides</Link>
+              <Link className="text-link" href="/blog">All blog posts</Link>
             </div>
             <div className="posts">
               {posts.slice(0, 3).map((p) => (

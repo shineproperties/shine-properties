@@ -58,7 +58,7 @@ export default async function PostPage({ params }: Props) {
       <article>
         <div className="wrap">
           <header className="article-head">
-            <Trail items={[{ name: "Home", href: "/" }, { name: "Guides", href: "/blog" }, { name: p.title }]} />
+            <Trail items={[{ name: "Home", href: "/" }, { name: "Blog", href: "/blog" }, { name: p.title }]} />
             <h1>{p.title}</h1>
             <p className="lede">{p.excerpt}</p>
             <div className="post-meta">
@@ -86,7 +86,7 @@ export default async function PostPage({ params }: Props) {
       {related.length > 0 && (
         <section className="section section-alt">
           <div className="wrap">
-            <div className="sec-head"><div><h2>More guides</h2></div><Link className="text-link" href="/blog">All guides</Link></div>
+            <div className="sec-head"><div><h2>More from the blog</h2></div><Link className="text-link" href="/blog">All blog posts</Link></div>
             <div className="posts">
               {related.map((r) => (
                 <article className="post" key={r.id}>

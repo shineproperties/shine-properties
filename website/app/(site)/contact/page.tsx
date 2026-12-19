@@ -15,12 +15,20 @@ export const metadata = pageMeta({
 
 export default async function Contact() {
   const s = await getSettings();
+  const form = s.contact.requirementsForm;
   return (
     <>
-      <PageHead trail={[{ name: "Home", href: "/" }, { name: "Contact" }]} title="Tell us what you're looking for" lede="Fill this in and WhatsApp opens with your message ready to send. We usually reply the same day." />
+      <PageHead trail={[{ name: "Home", href: "/" }, { name: "Contact" }]} title="Tell us what you're looking for" lede={form ? "Submit your requirements below and our team will get back to you, usually the same day." : "Fill this in and WhatsApp opens with your message ready to send. We usually reply the same day."} />
       <section className="results" style={{ minHeight: 0 }}>
         <div className="wrap contact-grid">
-          <ContactForm whatsapp={s.contact.whatsapp} email={s.contact.email} />
+          {form ? (
+            <div className="crm-wrap">
+              <iframe className="crm-frame" src={form} title="Submit your requirements to Shine Properties" loading="lazy" referrerPolicy="strict-origin-when-cross-origin" />
+              <p className="dnote">Form not loading? <a className="text-link" href={form} target="_blank" rel="noopener noreferrer">Open it in a new tab</a>.</p>
+            </div>
+          ) : (
+            <ContactForm whatsapp={s.contact.whatsapp} email={s.contact.email} />
+          )}
           <div className="panel panel-alt">
             <ul className="contact-list">
               <li><p className="k">Call</p><a className="v num" href={`tel:${s.contact.phone}`}>{s.contact.phoneDisplay}</a></li>

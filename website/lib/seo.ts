@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CATEGORY_META, LEGAL_NAME, SITE_NAME, SITE_URL } from "./config";
+import { CATEGORY_META, SITE_NAME, SITE_URL } from "./config";
 import { priceText } from "./format";
 import type { Post, Property, Settings } from "./types";
 
@@ -41,9 +41,8 @@ export function agentSchema(s: Settings) {
     "@type": "RealEstateAgent",
     "@id": `${SITE_URL}/#agent`,
     name: SITE_NAME,
-    legalName: LEGAL_NAME,
     url: SITE_URL,
-    logo: abs("/brand/logo-icon.png"),
+    logo: abs("/brand/shine-logo.png"),
     image: abs("/og-default.jpg"),
     telephone: s.contact.phone,
     email: s.contact.email,
@@ -130,7 +129,7 @@ export function postSchema(p: Post) {
     datePublished: p.published_at || p.created_at,
     dateModified: p.updated_at,
     author: { "@type": "Organization", name: p.author || SITE_NAME },
-    publisher: { "@type": "Organization", name: SITE_NAME, logo: { "@type": "ImageObject", url: abs("/brand/logo-icon.png") } },
+    publisher: { "@type": "Organization", name: SITE_NAME, logo: { "@type": "ImageObject", url: abs("/brand/shine-logo.png") } },
     mainEntityOfPage: abs(`/blog/${p.slug}`),
   };
 }

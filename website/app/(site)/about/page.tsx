@@ -3,7 +3,6 @@ import { getCatalog, getReviews, getSettings } from "@/lib/data";
 import { breadcrumbSchema, pageMeta } from "@/lib/seo";
 import { FEATURES, STEPS } from "@/lib/content";
 import { unsplash } from "@/lib/img";
-import { LEGAL_NAME } from "@/lib/config";
 import { Pic } from "@/components/site/Pic";
 import { Cta, JsonLd, PageHead, Reviews, VisitOffice } from "@/components/site/Blocks";
 import { I } from "@/components/icons";
@@ -12,7 +11,7 @@ export const revalidate = 3600;
 
 export const metadata = pageMeta({
   title: "About Shine Properties · Real estate office in Sheetal Nagar, Mira Road East",
-  description: `Shine Properties (${LEGAL_NAME}) is a neighbourhood real estate office in Sheetal Nagar, Mira Road East, helping families buy, sell and rent homes with verified paperwork.`,
+  description: "Shine Properties is a neighbourhood real estate office in Sheetal Nagar, Mira Road East, helping families buy, sell and rent homes with verified paperwork.",
   path: "/about",
 });
 
@@ -26,7 +25,7 @@ export default async function About() {
         <div className="wrap split">
           <div className="copy">
             <h2>Rooted in Sheetal Nagar, next to St. Joseph Church</h2>
-            <p className="lede">Shine Properties is the trading name of {LEGAL_NAME}, a real estate office near Holy Cross Convent School in Sheetal Nagar, Mira Road East.</p>
+            <p className="lede">Shine Properties is a real estate office near Holy Cross Convent School in Sheetal Nagar, Mira Road East.</p>
             <p>Most of our clients are families moving within Mira Road or moving here from the city. Many come back when it's time to rent out the old flat, sell, or move to something bigger, and they send friends and relatives our way.</p>
             <p>Because we work in one area every day, we know the societies, the developers and the owners. That means fewer wasted visits for you, and a clearer idea of what a home is really worth before you make an offer.</p>
             <p>We also handle the parts that usually cause stress: the home loan, the agreement, registration, the society transfer and, if you want it, the interiors.</p>
@@ -40,6 +39,23 @@ export default async function About() {
           </div>
         </div>
       </section>
+
+      {s.about.name && s.about.bio && (
+        <section className="section section-alt" aria-labelledby="founder-title">
+          <div className={`wrap ${s.about.photo ? "founder" : ""}`}>
+            {s.about.photo && (
+              <div className="founder-photo">
+                <Pic src={s.about.photo} alt={s.about.name} widths={[360, 540, 720]} sizes="(max-width: 900px) 70vw, 30vw" width={600} height={750} />
+              </div>
+            )}
+            <div className="founder-copy">
+              <h2 id="founder-title">{s.about.name}</h2>
+              {s.about.role && <p className="founder-role">{s.about.role}</p>}
+              {s.about.bio.split(/\n\s*\n/).map((para, i) => <p key={i}>{para.trim()}</p>)}
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="wrap" aria-label="At a glance">
         <div className="facts-row">

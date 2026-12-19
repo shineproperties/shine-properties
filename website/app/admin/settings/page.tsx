@@ -1,6 +1,6 @@
 "use client";
 import { Area, Box, Lines, Loading, SaveBar, Select, SingleImage, Switch, Text, useSettingsEditor } from "@/components/admin/ui";
-import type { PromoPoint, Settings } from "@/lib/types";
+import type { HeroSlide, PromoPoint, Settings } from "@/lib/types";
 import { Dropdown } from "@/components/ui/Dropdown";
 
 const ICONS = [["rupee", "Rupee"], ["shield", "Shield"], ["key", "Key"], ["loan", "Loan"], ["doc", "Document"], ["building", "Building"], ["home", "Home"], ["users", "People"], ["star", "Star"], ["clock", "Clock"]] as const;
@@ -47,7 +47,7 @@ export default function SettingsAdmin() {
   return (
     <>
       <div className="adm-body">
-        <Box title="Company logo" help={<>Shown in the header, footer and on property pages. A transparent PNG or WebP, about 400 pixels wide, looks best. Without one, the site uses the drawn house mark.</>}>
+        <Box title="Company logo" help={<>Shown in the header, footer and on property pages. A transparent PNG or WebP, about 400 pixels wide, looks best. The name “Shine Properties” is written next to it.</>}>
           <div className="stack">
             <SingleImage label="Logo" value={data.brand.logo} onChange={(v) => update((d) => ({ ...d, brand: { ...d.brand, logo: v } }))} folder="site" />
             <Switch checked={data.brand.showName} onChange={(v) => update((d) => ({ ...d, brand: { ...d.brand, showName: v } }))} label="Show the name “Shine Properties” next to the logo" />
@@ -66,6 +66,7 @@ export default function SettingsAdmin() {
             <Text label="Directions link" value={c.directions} onChange={(v) => set("contact", { directions: v })} />
             <Text label="Google reviews link" value={c.reviewsUrl} onChange={(v) => set("contact", { reviewsUrl: v })} />
             <Text label="'Write a review' link" value={c.writeReviewUrl} onChange={(v) => set("contact", { writeReviewUrl: v })} />
+            <Text label="Requirements form link" hint="your CRM form, shown on the contact page" value={c.requirementsForm} onChange={(v) => set("contact", { requirementsForm: v.trim() })} placeholder="https://crm.shineproperties.in/f/..." />
             <Text label="MahaRERA agent registration no." hint="shown in the footer" value={data.rera} onChange={(v) => update((d) => ({ ...d, rera: v }))} />
           </div>
         </Box>
@@ -97,11 +98,48 @@ export default function SettingsAdmin() {
           </div>
         </Box>
 
-        <Box title="Home page top section" help={<>The big headline, text and photo at the top of the home page.</>}>
+        <Box title="Home page banners" help={<>Up to 5 banners at the top of the home page. They change every 5 seconds; the search box stays in place. A banner without a photo is skipped. Use wide landscape photos, at least 1920 pixels across.</>}>
+          <div className="stack">
+            <b>Banner 1</b>
+            <div className="g2">
+              <Text label="Headline" max={70} value={data.hero.title} onChange={(v) => set("hero", { title: v })} />
+              <Area className="span-all" label="Text under the headline" rows={2} max={200} value={data.hero.subtitle} onChange={(v) => set("hero", { subtitle: v })} />
+              <SingleImage label="Photo" value={data.hero.image} onChange={(v) => set("hero", { image: v })} folder="site" />
+            </div>
+            {[0, 1, 2, 3].map((i) => {
+              const sl: HeroSlide = data.hero.slides?.[i] || { image: "", title: "", subtitle: "" };
+              const setSl = (patch: Partial<HeroSlide>) => update((d) => {
+                const list = [0, 1, 2, 3].map((j) => d.hero.slides?.[j] || { image: "", title: "", subtitle: "" });
+                list[i] = { ...list[i], ...patch };
+                return { ...d, hero: { ...d.hero, slides: list } };
+              });
+              return (
+                <div key={i} className="stack">
+                  <b>Banner {i + 2}</b>
+                  <div className="g2">
+                    <Text label="Headline" hint="empty = same as banner 1" max={70} value={sl.title} onChange={(v) => setSl({ title: v })} />
+                    <Area className="span-all" label="Text under the headline" rows={2} max={200} value={sl.subtitle} onChange={(v) => setSl({ subtitle: v })} />
+                    <SingleImage label="Photo" value={sl.image} onChange={(v) => setSl({ image: v })} folder="site" />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </Box>
+
+        <Box title="About page: founder profile" help={<>Shown on the About page once a name and a write-up are filled in. Leave a blank line between paragraphs.</>}>
           <div className="g2">
-                        <Text label="Headline" max={70} value={data.hero.title} onChange={(v) => set("hero", { title: v })} />
-            <Area className="span-all" label="Text under the headline" rows={2} max={200} value={data.hero.subtitle} onChange={(v) => set("hero", { subtitle: v })} />
-            <SingleImage label="Background photo (wide, landscape)" value={data.hero.image} onChange={(v) => set("hero", { image: v })} folder="site" />
+            <Text label="Name" max={60} value={data.about.name} onChange={(v) => set("about", { name: v })} />
+            <Text label="Role" max={60} value={data.about.role} onChange={(v) => set("about", { role: v })} placeholder="Founder, Shine Properties" />
+            <Area className="span-all" label="Write-up" rows={7} max={2000} value={data.about.bio} onChange={(v) => set("about", { bio: v })} />
+            <SingleImage label="Photo (portrait)" value={data.about.photo} onChange={(v) => set("about", { photo: v })} folder="site" />
+          </div>
+        </Box>
+
+        <Box title="Google Analytics and Search Console" help={<>Visitor numbers come from Google Analytics. Search Console tells Google you own the site, so it can show it in search. Set these up after the domain is connected.</>}>
+          <div className="g2">
+            <Text label="Google Analytics measurement ID" hint="starts with G-" value={data.analytics.gaId} onChange={(v) => set("analytics", { gaId: v.trim() })} placeholder="G-XXXXXXXXXX" />
+            <Text label="Search Console verification code" hint="paste the HTML tag or just the code" value={data.analytics.searchConsole} onChange={(v) => set("analytics", { searchConsole: v.trim() })} />
           </div>
         </Box>
 
