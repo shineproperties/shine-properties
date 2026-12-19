@@ -197,7 +197,7 @@ export default async function PropertyPage({ params }: Props) {
                   {plans.map((f, i) => (
                     <a key={i} className="fplan" href={imgUrl(f.image, 2000)} target="_blank" rel="noopener noreferrer">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={imgUrl(f.image, 640)} alt={f.title ? `Floor plan: ${f.title}` : `Floor plan ${i + 1}`} loading="lazy" />
+                      <img src={imgUrl(f.image, 1280)} alt={f.title ? `Floor plan: ${f.title}` : `Floor plan ${i + 1}`} loading="lazy" />
                       {f.title && <span>{f.title}</span>}
                     </a>
                   ))}
@@ -239,7 +239,7 @@ export default async function PropertyPage({ params }: Props) {
                 <h2>Master plan</h2>
                 <a className="mplan" href={imgUrl(d.masterPlan, 2400)} target="_blank" rel="noopener noreferrer">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={imgUrl(d.masterPlan, 1200)} alt={`Master plan of ${p.title}`} loading="lazy" />
+                  <img src={imgUrl(d.masterPlan, 2000)} alt={`Master plan of ${p.title}`} loading="lazy" />
                 </a>
               </section>
             )}

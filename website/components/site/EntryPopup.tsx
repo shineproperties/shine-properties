@@ -97,7 +97,7 @@ export function EntryPopup({ popup, whatsapp }: { popup: Settings["popup"]; what
         <div className="modal-media">
           {popup.image && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={imgUrl(popup.image, 720)} alt="" />
+            <img src={imgUrl(popup.image, 1280)} alt="" />
           )}
           <ul>
             <li><I n="check" /> New projects across Mira Road</li>

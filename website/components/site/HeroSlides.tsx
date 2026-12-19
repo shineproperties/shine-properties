@@ -5,7 +5,7 @@ import { imgUrl, srcSet } from "@/lib/img";
 export type Slide = { image: string; title: string; subtitle: string };
 
 const EVERY = 5000;
-const WIDTHS = [640, 960, 1440, 1920, 2560];
+const WIDTHS = [640, 960, 1280, 1600, 1920, 2560, 3200];
 
 /**
  * Home page banners. Photos crossfade and the headline changes every 5 seconds.
@@ -57,8 +57,8 @@ export function HeroSlides({ slides, children }: { slides: Slide[]; children: Re
           <img
             key={i}
             className={i === cur ? "on" : undefined}
-            src={imgUrl(s.image, 1440, 68)}
-            srcSet={srcSet(s.image, WIDTHS, 68)}
+            src={imgUrl(s.image, 1920, 82)}
+            srcSet={srcSet(s.image, WIDTHS, 82)}
             sizes="100vw"
             alt=""
             width={1920}

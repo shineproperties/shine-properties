@@ -35,7 +35,7 @@ export default async function About() {
             </div>
           </div>
           <div className="split-media">
-            <Pic src={unsplash("1560448204-e02f11c3d0e2")} alt="A bright living room in a newly furnished Mira Road flat" widths={[480, 720, 960, 1280]} sizes="(max-width: 900px) 100vw, 50vw" />
+            <Pic src={unsplash("1560448204-e02f11c3d0e2")} alt="A bright living room in a newly furnished Mira Road flat" widths={[480, 720, 960, 1280, 1600, 1920]} sizes="(max-width: 900px) 100vw, 50vw" />
           </div>
         </div>
       </section>
@@ -45,7 +45,7 @@ export default async function About() {
           <div className={`wrap ${s.about.photo ? "founder" : ""}`}>
             {s.about.photo && (
               <div className="founder-photo">
-                <Pic src={s.about.photo} alt={s.about.name} widths={[360, 540, 720]} sizes="(max-width: 900px) 70vw, 30vw" width={600} height={750} />
+                <Pic src={s.about.photo} alt={s.about.name} widths={[360, 540, 720, 1080]} sizes="(max-width: 900px) 70vw, 30vw" width={600} height={750} />
               </div>
             )}
             <div className="founder-copy">

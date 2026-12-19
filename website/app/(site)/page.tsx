@@ -86,7 +86,7 @@ export default async function Home() {
               ["/rent", "Flats for rent", "Furnished and semi-furnished", catalog.count("rent"), "1554995207-c18c203602cb"],
             ] as const).map(([href, name, line, n, img]) => (
               <Link className="cat" href={href} key={href}>
-                <div className="cat-media"><Pic src={unsplash(img)} alt="" widths={[480, 720, 960]} sizes="(max-width: 860px) 100vw, 33vw" /></div>
+                <div className="cat-media"><Pic src={unsplash(img)} alt="" widths={[480, 720, 960, 1280, 1600]} sizes="(max-width: 860px) 100vw, 33vw" /></div>
                 <div className="cat-bar">
                   <div><h3>{name}</h3><p>{line}</p></div>
                   <b className="num">{n} listed</b>
@@ -178,7 +178,7 @@ export default async function Home() {
             <div className="posts">
               {posts.slice(0, 3).map((p) => (
                 <article className="post" key={p.id}>
-                  <div className="post-media">{p.cover_url ? <Pic src={p.cover_url} alt="" widths={[400, 640, 800]} sizes="(max-width: 600px) 100vw, 33vw" /> : <Placeholder label="" />}</div>
+                  <div className="post-media">{p.cover_url ? <Pic src={p.cover_url} alt="" widths={[400, 640, 800, 1080, 1280]} sizes="(max-width: 600px) 100vw, 33vw" /> : <Placeholder label="" />}</div>
                   <div className="post-body">
                     <div className="post-meta">{p.tags[0] && <span className="topic">{p.tags[0]}</span>}<time dateTime={p.published_at || undefined}>{formatDate(p.published_at)}</time></div>
                     <h3><Link href={`/blog/${p.slug}`}>{p.title}</Link></h3>

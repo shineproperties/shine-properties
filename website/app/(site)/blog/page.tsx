@@ -50,7 +50,7 @@ export default async function BlogIndex({ searchParams }: Props) {
           {lead && (
             <article className="post post-lead">
               <div className="post-media">
-                {lead.cover_url ? <Pic src={lead.cover_url} alt="" priority widths={[640, 960, 1280]} sizes="(max-width: 800px) 100vw, 56vw" /> : <Placeholder label="" />}
+                {lead.cover_url ? <Pic src={lead.cover_url} alt="" priority widths={[640, 960, 1280, 1600, 2000]} sizes="(max-width: 800px) 100vw, 56vw" /> : <Placeholder label="" />}
               </div>
               <div className="post-body">
                 <div className="post-meta">{lead.tags[0] && <span className="topic">{lead.tags[0]}</span>}<time dateTime={lead.published_at || undefined}>{formatDate(lead.published_at)}</time><span>{readingMinutes(lead.content)} min read</span></div>
@@ -62,7 +62,7 @@ export default async function BlogIndex({ searchParams }: Props) {
           <div className="posts">
             {rest.map((p) => (
               <article className="post" key={p.id}>
-                <div className="post-media">{p.cover_url ? <Pic src={p.cover_url} alt="" widths={[400, 640, 800]} sizes="(max-width: 600px) 100vw, 33vw" /> : <Placeholder label="" />}</div>
+                <div className="post-media">{p.cover_url ? <Pic src={p.cover_url} alt="" widths={[400, 640, 800, 1080, 1280]} sizes="(max-width: 600px) 100vw, 33vw" /> : <Placeholder label="" />}</div>
                 <div className="post-body">
                   <div className="post-meta">{p.tags[0] && <span className="topic">{p.tags[0]}</span>}<time dateTime={p.published_at || undefined}>{formatDate(p.published_at)}</time></div>
                   <h3><Link href={`/blog/${p.slug}`}>{p.title}</Link></h3>

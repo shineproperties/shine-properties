@@ -6,7 +6,7 @@ import { IMAGEKIT_ENDPOINT } from "./config";
  * - Unsplash (demo images): uses its own resize params.
  * Resizing happens on the image CDN, never on our server, so hosting stays cheap and fast.
  */
-export function imgUrl(src: string, width: number, quality = 72): string {
+export function imgUrl(src: string, width: number, quality = 85): string {
   if (!src) return src;
   const isIK = src.includes("ik.imagekit.io") || (IMAGEKIT_ENDPOINT && src.startsWith(IMAGEKIT_ENDPOINT));
   if (isIK) {

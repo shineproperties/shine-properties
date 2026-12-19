@@ -23,7 +23,7 @@ export function Gallery({ images, title }: { images: Img[]; title: string }) {
     };
     document.addEventListener("keydown", k);
     // Preload neighbours so switching is instant.
-    [idx + 1, idx - 1].forEach((j) => { const im = images[(j + n) % n]; if (im) new Image().src = imgUrl(im.url, 1800, 80); });
+    [idx + 1, idx - 1].forEach((j) => { const im = images[(j + n) % n]; if (im) new Image().src = imgUrl(im.url, 2400, 90); });
     thumbs.current?.querySelector<HTMLElement>('[aria-current="true"]')?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
     return () => { document.body.style.overflow = prev; document.removeEventListener("keydown", k); };
   }, [idx, go, images, n]);
@@ -41,7 +41,7 @@ export function Gallery({ images, title }: { images: Img[]; title: string }) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={imgUrl(im.url, i === 0 ? 1280 : 720)}
-              srcSet={i === 0 ? srcSet(im.url, [640, 960, 1280, 1600]) : srcSet(im.url, [400, 600, 800])}
+              srcSet={i === 0 ? srcSet(im.url, [640, 960, 1280, 1600, 2000, 2560]) : srcSet(im.url, [400, 600, 800, 1080, 1280])}
               sizes={i === 0 ? "(max-width: 700px) 100vw, 66vw" : "33vw"}
               alt={im.alt || `${title}, photo ${i + 1}`}
               loading={i === 0 ? "eager" : "lazy"}
@@ -77,7 +77,7 @@ export function Gallery({ images, title }: { images: Img[]; title: string }) {
           <div className="lb-stage">
             {/* The frame never changes size; each photo is scaled to fit inside it. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img key={idx} src={imgUrl(images[idx].url, 1800, 80)} alt={images[idx].alt || `${title}, photo ${idx + 1}`} decoding="async" />
+            <img key={idx} src={imgUrl(images[idx].url, 2400, 90)} alt={images[idx].alt || `${title}, photo ${idx + 1}`} decoding="async" />
             {n > 1 && <>
               <button className="lb-nav prev" onClick={() => go(-1)} aria-label="Previous photo"><I n="left" /></button>
               <button className="lb-nav next" onClick={() => go(1)} aria-label="Next photo"><I n="right" /></button>

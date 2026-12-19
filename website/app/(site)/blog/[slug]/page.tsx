@@ -68,7 +68,7 @@ export default async function PostPage({ params }: Props) {
           </header>
           {p.cover_url && (
             <div className="article-cover">
-              <Pic src={p.cover_url} alt={p.title} priority widths={[640, 960, 1280, 1600, 1920]} sizes="(max-width: 1760px) 100vw, 1650px" />
+              <Pic src={p.cover_url} alt={p.title} priority widths={[640, 960, 1280, 1600, 1920, 2560]} sizes="(max-width: 1760px) 100vw, 1650px" />
             </div>
           )}
           <div className="article-layout">
@@ -90,7 +90,7 @@ export default async function PostPage({ params }: Props) {
             <div className="posts">
               {related.map((r) => (
                 <article className="post" key={r.id}>
-                  <div className="post-media">{r.cover_url && <Pic src={r.cover_url} alt="" widths={[400, 640, 800]} sizes="(max-width: 600px) 100vw, 33vw" />}</div>
+                  <div className="post-media">{r.cover_url && <Pic src={r.cover_url} alt="" widths={[400, 640, 800, 1080, 1280]} sizes="(max-width: 600px) 100vw, 33vw" />}</div>
                   <div className="post-body">
                     <div className="post-meta"><time dateTime={r.published_at || undefined}>{formatDate(r.published_at)}</time></div>
                     <h3><Link href={`/blog/${r.slug}`}>{r.title}</Link></h3>

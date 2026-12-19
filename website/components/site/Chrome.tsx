@@ -144,7 +144,7 @@ export function PartnersMarquee({ partners }: { partners: Partner[] }) {
       {group.map((p, i) => (
         <div className="partner" key={`${p.id}-${i}`}>
           {p.logo_url ? (
-            <Pic src={p.logo_url} alt={hidden ? "" : `${p.name} logo`} widths={[240, 360]} sizes="200px" width={200} height={72} />
+            <Pic src={p.logo_url} alt={hidden ? "" : `${p.name} logo`} widths={[240, 400, 600]} sizes="200px" width={200} height={72} />
           ) : (
             <>
               <span className="partner-mark" aria-hidden="true">{initials(p.name)}</span>

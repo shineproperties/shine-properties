@@ -9,7 +9,7 @@ export function Pic({
   src,
   alt,
   sizes = "(max-width: 540px) 100vw, (max-width: 860px) 50vw, (max-width: 1180px) 33vw, 25vw",
-  widths = [320, 480, 640, 800],
+  widths = [320, 480, 640, 800, 1080, 1280, 1600],
   priority = false,
   quality,
   width = 800,

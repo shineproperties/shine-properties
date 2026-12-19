@@ -50,10 +50,11 @@ const fetchSettings = cached(
     if (error) throw new Error(`settings: ${error.message}`);
     return mergeSettings(data?.data);
   },
-  "settings-v1",
+  "settings-v2",
   "settings"
 );
-export const getSettings = cache(fetchSettings);
+// Merged again after the cache: a copy saved by an older version of the site may lack newer keys.
+export const getSettings = cache(async (): Promise<Settings> => mergeSettings(await fetchSettings()));
 
 /** Deep-ish merge so new settings keys always have a default even if the stored JSON is older. */
 export function mergeSettings(stored: Partial<Settings> | null | undefined): Settings {

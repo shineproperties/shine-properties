@@ -31,7 +31,7 @@ export interface Store {
 }
 
 /** Shrinks photos in the browser before upload: max 2000px wide, WebP ~85%. A 6 MB phone photo becomes ~300–600 KB. */
-export async function compress(file: File, maxW = 2000, quality = 0.85): Promise<Blob> {
+export async function compress(file: File, maxW = 2560, quality = 0.92): Promise<Blob> {
   if (!/^image\/(jpe?g|png|webp|heic|heif)$/i.test(file.type)) return file;
   try {
     const bmp = await createImageBitmap(file);
